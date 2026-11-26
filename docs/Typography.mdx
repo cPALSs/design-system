@@ -5,7 +5,7 @@ import * as ProseStories from "../src/primitives/prose.stories.js";
 
 # Typography
 
-EGLNY, Portal, Krewe, and cpalss.com share **one typography**: the same typeface, type scale, line heights, and spacing. Their identities come from color. Little Saigon Sactown (`lss`) is the one theme with its own typeface. Components read tokens, never literals.
+EGLNY, Portal, Krewe, cpalss.com, and Elk Grove Toy Drive share **one typography**: the same typeface, type scale, line heights, and spacing. Their identities come from color. Little Saigon Sactown (`lss`) is the one theme with its own typeface. Components read tokens, never literals.
 
 Switch **Theme**, **Scheme**, and **Language** in the toolbar to see each specimen in every site's voice.
 
@@ -23,7 +23,7 @@ Everything a long-form page uses: headings, lead, body with inline emphasis and 
 
 | Theme | Body (`--ls-font-body`) | Display (`--ls-font-display`) |
 |---|---|---|
-| `eglny`, `portal`, `krewe`, `cpalss` | Metropolis | Metropolis (`--ls-font-display-scale: 1.1`) |
+| `eglny`, `portal`, `krewe`, `cpalss`, `elkgrovetoydrive` | Metropolis | Metropolis (`--ls-font-display-scale: 1.1`) |
 | `lss` | Inter | Inter (`1`) |
 
 The shared values live in `src/tokens/base.css`; only `lss` overrides them. Metropolis ships with the design system in `src/fonts/` (`metropolis.css` plus six `.woff2` weights). The build copies them to `dist/fonts/` and `sync` vendors them into each site's `fonts/` folder (skipped where `sites.json` sets `"fonts": false`). The tokens only name the family, so a site must load `fonts/metropolis.css` itself or it falls back to `system-ui`.

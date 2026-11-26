@@ -6,6 +6,7 @@ import "../src/themes/portal.css";
 import "../src/themes/lss.css";
 import "../src/themes/krewe.css";
 import "../src/themes/cpalss.css";
+import "../src/themes/elkgrovetoydrive.css";
 import { initAll } from "../src/lsds.js";
 
 /** @type { import('@storybook/html-vite').Preview } */
@@ -63,13 +64,14 @@ const preview = {
         lss: "lss",
         krewe: "krewe",
         cpalss: "cpalss",
+        elkgrovetoydrive: "elkgrovetoydrive",
       },
       defaultTheme: "eglny",
       attributeName: "data-ls-theme",
     }),
     (Story, context) => {
       const theme = context.globals.theme || "eglny";
-      const scheme = context.globals.scheme || (theme === "eglny" ? "dark" : "light");
+      const scheme = context.globals.scheme || (theme === "eglny" || theme === "elkgrovetoydrive" ? "dark" : "light");
       const locale = context.globals.locale || "en";
 
       document.documentElement.setAttribute("data-ls-theme", theme);

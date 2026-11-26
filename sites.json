@@ -70,7 +70,7 @@
       "lockFile": "lsds.lock.json",
       "devPort": 8769,
       "theme": "elkgrovetoydrive",
-      "pilot": false
+      "pilot": true
     },
     "status": {
       "label": "status.cpalss.com",
