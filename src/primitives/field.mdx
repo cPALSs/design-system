@@ -27,3 +27,15 @@ Accessible labeled inputs, selects, textareas, hints, and error states designed 
 | `--ls-field-fg` | `var(--ls-foreground)` |
 | `--ls-field-border` | `var(--ls-input)` |
 | `--ls-field-radius` | `var(--ls-radius-sm)` |
+
+## Select caret
+
+`.ls-field-select` draws its own chevron (native arrows hug the border and ignore padding), inset to match the field's padding and colored with `--ls-muted-foreground`. Tune per site with:
+
+| Variable | Default |
+|---|---|
+| `--ls-field-caret` | `var(--ls-muted-foreground)` |
+| `--ls-field-caret-size` | `0.32rem` (each half of the chevron) |
+| `--ls-field-caret-inset` | `0.85rem` from the right edge |
+
+Multi-selects (`[multiple]`, `[size]`) keep native styling.
