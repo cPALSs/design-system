@@ -6,8 +6,8 @@ The six `Metropolis-*.woff2` files here are a **modified build** of Metropolis (
 
 | Part | Source |
 |---|---|
-| Outlines, metrics, Vietnamese glyphs | Metropolis 2.000 "Việt hóa" build attributed to **Catterio** (distributed via fontchuan.com / s99.vn). Bao's download: `~/cPALSs/Inbox/Metropolis.zip` (18 OTFs). Name table copyright: Chris Simpson 2016. |
-| Pair kerning (GPOS `kern`) | Upstream **Metropolis v11** by Chris Simpson ([github.com/chrismsimpson/Metropolis](https://github.com/chrismsimpson/Metropolis)), the woff2 files EGLNY self-hosted at `eglny@de71388:assets/fonts/`. |
+| Outlines, metrics, Vietnamese glyphs | Metropolis 2.000 "Việt hóa" build attributed to **Catterio** (distributed via fontchuan.com / s99.vn), downloaded as `Metropolis.zip` (18 OTFs). Name table copyright: Chris Simpson 2016. |
+| Pair kerning (GPOS `kern`) | Upstream **Metropolis v11** by Chris Simpson ([github.com/chrismsimpson/Metropolis](https://github.com/chrismsimpson/Metropolis)), the woff2 files eglny.com self-hosted at `cPALSs/eglny@de71388:assets/fonts/`. |
 
 ## What was modified and why
 
@@ -21,19 +21,19 @@ Verified at build time, all six weights: coverage tables sorted; every Latin pai
 ## Licensing
 
 - Upstream Metropolis is released under the **Unlicense** (public domain dedication).
-- The Việt hóa additions **came with no license file or stated license**. Treat redistribution of these glyphs as unconfirmed until Catterio (or the distributor) states terms. **Needs Bao's decision** before relying on this for anything beyond our own sites.
+- The Việt hóa additions **came with no license file or stated license**. Treat redistribution of these glyphs as unconfirmed until Catterio (or the distributor) states terms. cPALSs uses this build on its own sites only.
 
 ## Rebuild
 
 Needs Python 3 with `fonttools`, `brotli`, and `uharfbuzz` (`python3 -m venv /tmp/ftenv && /tmp/ftenv/bin/pip install fonttools brotli uharfbuzz`).
 
 ```bash
-unzip ~/cPALSs/Inbox/Metropolis.zip -d /tmp/metro-vi
+unzip path/to/Metropolis.zip -d /tmp/metro-vi
 mkdir -p /tmp/metro-v11
 for w in Regular RegularItalic Medium SemiBold Bold BoldItalic; do
-  git -C ~/cPALSs/Operations/Sites/eglny show de71388:assets/fonts/Metropolis-$w.woff2 > /tmp/metro-v11/Metropolis-$w.woff2
+  git -C path/to/eglny show de71388:assets/fonts/Metropolis-$w.woff2 > /tmp/metro-v11/Metropolis-$w.woff2
 done
 /tmp/ftenv/bin/python tools/fonts/metropolis-vi.py --vi-dir /tmp/metro-vi --ref-dir /tmp/metro-v11 --out-dir src/fonts
 ```
 
-The script prints the kerning stats and largest clamps per weight, and exits non-zero if any weight fails the Latin-parity, Vietnamese-target, coverage-order, or Vietnamese-coverage checks. Output is byte-identical apart from the `head` timestamp. `.shots/metropolis-vi-kern.mjs` renders a kern / no-kern specimen from the Storybook build.
+The script prints the kerning stats and largest clamps per weight, and exits non-zero if any weight fails the Latin-parity, Vietnamese-target, coverage-order, or Vietnamese-coverage checks. Output is byte-identical apart from the `head` timestamp.
