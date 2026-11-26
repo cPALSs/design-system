@@ -1,10 +1,23 @@
-import { Meta } from "@storybook/addon-docs/blocks";
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as ProseStories from "../src/primitives/prose.stories.js";
 
 <Meta title="Guidelines/Typography" />
 
 # Typography
 
 Every theme shares one type scale and one line-height system. Themes change the **font family** (and Krewe / cpalss.com loosen body leading); components read tokens, never literals.
+
+Switch **Theme**, **Scheme**, and **Language** in the toolbar to see each specimen in every site's voice.
+
+## Heading stair
+
+<Canvas of={ProseStories.HeadingStair} />
+
+## Style manual specimen
+
+Everything a long-form page uses: headings, lead, body with inline emphasis and links, bulleted and numbered lists (with nesting), a table, a pull quote, a rule, a definition list, inline and block code, and fine print. All of it comes from wrapping content in [`.ls-prose`](?path=/docs/primitives-prose--docs).
+
+<Canvas of={ProseStories.StyleManual} />
 
 ## Font families
 

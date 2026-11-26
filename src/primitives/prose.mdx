@@ -1,0 +1,52 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as ProseStories from "./prose.stories.js";
+
+<Meta of={ProseStories} />
+
+# Prose (`.ls-prose`)
+
+Wrap any long-form, CMS-style, or Markdown-rendered HTML in `.ls-prose` and plain elements (`h1`–`h4`, `p`, lists, `blockquote`, `table`, `code`, `pre`, `hr`, `dl`) pick up the type scale, leading, and vertical rhythm. No per-element classes needed.
+
+<Canvas of={ProseStories.StyleManual} />
+
+## HTML to copy
+
+```html
+<article class="ls-prose">
+  <h1>Volunteer handbook</h1>
+  <p class="ls-lead">Everything you need before your first shift.</p>
+  <p>Body copy with <strong>bold</strong>, <em>italic</em>, and <a href="/faq/">links</a>.</p>
+  <h2>Before you arrive</h2>
+  <ul>
+    <li>Bring water</li>
+    <li>Check in at the volunteer tent</li>
+  </ul>
+</article>
+```
+
+## Rhythm
+
+- Each direct child gets `--ls-prose-flow` (1em) of space above it; the first child gets none.
+- `h2` gets `--ls-space-xl` above, `h3` / `h4` get `--ls-space-lg`, and whatever follows a heading tucks up to 0.5em so the heading binds to its content.
+- Text caps at `--ls-prose-measure` (42rem). Set `--ls-prose-measure: none` inside a narrow column that's already constrained.
+
+## Component CSS variables
+
+| Variable | Default |
+|---|---|
+| `--ls-prose-fg` | `var(--ls-foreground)` |
+| `--ls-prose-heading` | `var(--ls-heading)` |
+| `--ls-prose-muted` | `var(--ls-muted-foreground)` |
+| `--ls-prose-link` | `var(--ls-primary)` |
+| `--ls-prose-link-hover` | `var(--ls-primary-hover)` |
+| `--ls-prose-rule` | `var(--ls-border)` |
+| `--ls-prose-accent` | `var(--ls-primary)` (blockquote bar) |
+| `--ls-prose-code-bg` | `var(--ls-muted)` |
+| `--ls-prose-measure` | `42rem` |
+| `--ls-prose-flow` | `1em` |
+
+## Notes
+
+- Element styles sit inside `:where()` so any `.ls-*` class (e.g. `.ls-btn` inside an article) wins over prose defaults.
+- Links exclude `.ls-btn`, so buttons inside prose keep their button styling.
+- Fine print: `<small>`, `<figcaption>`, or `.ls-prose-caption`.

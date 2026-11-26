@@ -10,6 +10,7 @@
 @import "./primitives/chip.css";
 @import "./primitives/field.css";
 @import "./primitives/dialog.css";
+@import "./primitives/prose.css";
 
 @import "./patterns/nav-shell/nav-shell.css";
 @import "./patterns/doc-layout/doc-layout.css";
