@@ -1,3 +1,5 @@
+import remarkGfm from "remark-gfm";
+
 /** @type { import('@storybook/html-vite').StorybookConfig } */
 const config = {
   stories: [
@@ -6,7 +8,16 @@ const config = {
     "../src/**/*.stories.js",
   ],
   addons: [
-    "@storybook/addon-docs",
+    {
+      name: "@storybook/addon-docs",
+      options: {
+        mdxPluginOptions: {
+          mdxCompileOptions: {
+            remarkPlugins: [remarkGfm],
+          },
+        },
+      },
+    },
     "@storybook/addon-themes",
     "@storybook/addon-a11y",
   ],
