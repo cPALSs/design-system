@@ -10,6 +10,7 @@ const COPY = {
     viOnly: "Speaks Vietnamese",
     openNow: "Include graduated listings",
     done: "Apply filters",
+    close: "Close filters",
   },
   vi: {
     trigger: "Mở bảng lọc danh sách",
@@ -17,6 +18,7 @@ const COPY = {
     viOnly: "Có nhân viên nói tiếng Việt",
     openNow: "Hiển thị cả địa điểm đã đóng cửa",
     done: "Áp dụng bộ lọc",
+    close: "Đóng bộ lọc",
   },
 };
 
@@ -30,11 +32,10 @@ export const BottomSheetOpen = {
         </button>
         <div class="ls-sheet-overlay" data-ls-sheet-overlay="demo-sheet"></div>
         <aside id="demo-sheet" class="ls-sheet ls-is-open" data-ls-sheet="demo-sheet" aria-hidden="false" role="dialog" aria-label="${t.title}">
-          <button type="button" class="ls-sheet-handle" data-ls-sheet-close aria-label="Close">▾</button>
+          <button type="button" class="ls-sheet-handle" data-ls-sheet-close aria-label="${t.close}">▾</button>
           <div class="ls-sheet-panel">
             <div class="ls-sheet-head">
               <h2 class="ls-sheet-title">${t.title}</h2>
-              <button type="button" class="ls-btn ls-btn--clear ls-btn--sm" data-ls-sheet-close>✕</button>
             </div>
             <div class="ls-sheet-body">
               <label style="display:flex;gap:0.5rem;align-items:center;margin-bottom:0.75rem">

@@ -9,6 +9,17 @@ Incubating candidate extracted from Little Saigon Sactown's Lists filter bottom 
 
 <Canvas of={SheetStories.BottomSheetOpen} />
 
+## Dismissal
+
+The `.ls-sheet-handle` is the sheet's close control — a real `<button data-ls-sheet-close>` with a localized `aria-label`, not a drag-only affordance. Don't add a second ✕ in `.ls-sheet-head`. Every sheet closes four ways:
+
+- Tap or keyboard-activate the handle.
+- The primary action in the body (e.g. **Apply filters**) carries `data-ls-sheet-close`.
+- Tap the overlay (`[data-ls-sheet-overlay]`).
+- Press `Escape`.
+
+Drag-to-dismiss isn't implemented yet. If it's added, the handle tap must keep working as the single-pointer alternative (WCAG 2.5.7).
+
 ## Graduation checklist
 
 - Verify contrast and focus management across EGLNY dark, Portal light, and LSS paper in `lsds shots`.
