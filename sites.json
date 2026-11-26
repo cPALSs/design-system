@@ -8,6 +8,7 @@
       "lockFile": "lsds.lock.json",
       "devPort": 8765,
       "theme": "eglny",
+      "fonts": false,
       "pilot": true
     },
     "portal": {
@@ -28,6 +29,7 @@
       "lockFile": "lsds.lock.json",
       "devPort": 4173,
       "theme": "lss",
+      "fonts": false,
       "pilot": true
     },
     "krewe": {

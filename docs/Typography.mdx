@@ -26,7 +26,7 @@ Everything a long-form page uses: headings, lead, body with inline emphasis and 
 | `eglny`, `portal`, `krewe`, `cpalss` | Metropolis | Metropolis (`--ls-font-display-scale: 1.1`) |
 | `lss` | Inter | Inter (`1`) |
 
-The shared values live in `src/tokens/base.css`; only `lss` overrides them. Metropolis ships with the design system in `src/fonts/` (`metropolis.css` plus six `.woff2` weights).
+The shared values live in `src/tokens/base.css`; only `lss` overrides them. Metropolis ships with the design system in `src/fonts/` (`metropolis.css` plus six `.woff2` weights). The build copies them to `dist/fonts/` and `sync` vendors them into each site's `fonts/` folder (skipped where `sites.json` sets `"fonts": false`). The tokens only name the family, so a site must load `fonts/metropolis.css` itself or it falls back to `system-ui`.
 
 Every family must cover the full Vietnamese range (stacked diacritics like `ế`, `ộ`, `ẫ`). Check VI in Storybook before adopting a new face. The LSDS Metropolis build covers every Vietnamese letter (all 134, upper and lower case), so VI text never falls back to the system font. Latin pairs keep upstream Metropolis kerning. Tone-marked letters inherit their base letter's kerning (`Vệ` like `Ve`), reduced wherever a tone mark, horn, or dot-below would come within 40 units of an overhang like `V`, `W`, or `Y` (`Yế` kerns less than `Ye`; `ơY` not at all). Sources, licensing, and rebuild steps are in `src/fonts/FONTLOG.md`.
 

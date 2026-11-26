@@ -98,6 +98,14 @@ function listThemeFiles() {
     .sort();
 }
 
+function listFontFiles() {
+  const fontsDir = join(SRC, "fonts");
+  if (!existsSync(fontsDir)) return [];
+  return readdirSync(fontsDir)
+    .filter((f) => [".woff2", ".css"].includes(extname(f)))
+    .sort();
+}
+
 function sha256File(filePath) {
   return createHash("sha256").update(readFileSync(filePath)).digest("hex").slice(0, 16);
 }
@@ -170,6 +178,13 @@ async function buildOnce() {
 
   await Promise.all(tasks);
 
+  // Fonts ship as-is: dist/fonts/metropolis.css references the woff2 next to it.
+  const fonts = listFontFiles();
+  if (fonts.length > 0) {
+    mkdirSync(join(DIST, "fonts"), { recursive: true });
+    for (const f of fonts) cpSync(join(SRC, "fonts", f), join(DIST, "fonts", f));
+  }
+
   // Combined themes bundle for convenience (e.g. multi-theme previews)
   if (themeFiles.length > 0) {
     const allCss = themeFiles
@@ -183,6 +198,7 @@ async function buildOnce() {
     commit: git("rev-parse HEAD") || null,
     themes: themeFiles.map((f) => f.replace(/\.css$/, "")),
     experimental: listExperimentalNames(),
+    fonts,
   };
   writeFileSync(join(DIST, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
 
@@ -453,6 +469,10 @@ async function runSync(args) {
     if (existsSync(join(DIST, "themes", themeFile))) {
       filesToCopy.push([join("themes", themeFile), join("themes", themeFile)]);
     }
+    // Sites that self-host the same files or use another typeface set "fonts": false.
+    if (site.fonts !== false) {
+      for (const f of listFontFiles()) filesToCopy.push([join("fonts", f), join("fonts", f)]);
+    }
 
     const copiedHashes = {};
     for (const [srcRel, dstRel] of filesToCopy) {
@@ -474,7 +494,8 @@ async function runSync(args) {
       files: copiedHashes,
     };
     writeFileSync(join(site.absPath, site.lockFile), JSON.stringify(lock, null, 2) + "\n");
-    console.log(`Synced ${id} (${site.label}) → ${site.vendorDir} @ ${headCommit.slice(0, 7)}`);
+    const fontNote = site.fonts === false ? " (fonts skipped)" : "";
+    console.log(`Synced ${id} (${site.label}) → ${site.vendorDir} @ ${headCommit.slice(0, 7)}${fontNote}`);
   }
 }
 
