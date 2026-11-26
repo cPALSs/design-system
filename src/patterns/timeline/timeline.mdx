@@ -1,0 +1,31 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as TimelineStories from "./timeline.stories.js";
+
+<Meta of={TimelineStories} />
+
+# Timeline (`.ls-timeline`)
+
+Chronological content layout pattern extracted from `krewe.cpalss.com/history/` for parade history, festival milestones, and `cpalss.com/little-saigon/` storytelling.
+
+<Canvas of={TimelineStories.ParadeHistory} />
+
+## HTML to copy
+
+```html
+<ol class="ls-timeline">
+  <li class="ls-timeline-item">
+    <p class="ls-timeline-when">2026 · Elk Grove</p>
+    <h3 class="ls-timeline-title">Golden Harvest Parade</h3>
+    <p class="ls-timeline-body">Unified cultural contingent marching with ao dai and lion dance.</p>
+  </li>
+</ol>
+```
+
+## Component CSS variables
+
+| Variable | Default |
+|---|---|
+| `--ls-timeline-rail` | `var(--ls-border)` |
+| `--ls-timeline-dot` | `var(--ls-primary)` |
+| `--ls-timeline-dot-ring` | `var(--ls-background)` |
+| `--ls-timeline-title` | `var(--ls-brand-gold, var(--ls-heading))` |

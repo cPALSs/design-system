@@ -1,0 +1,71 @@
+/* Little Saigon Krewe theme — krewe.cpalss.com (deep jade + warm gold + cream ink) */
+
+@layer lsds.tokens {
+  [data-ls-theme="krewe"] {
+    color-scheme: dark;
+
+    --ls-background: #061c1a;
+    --ls-foreground: #f4efe4;
+    --ls-card: #0a2f2c;
+    --ls-card-foreground: #f4efe4;
+    --ls-surface-raised: #134e48;
+
+    --ls-primary: #c45c26;
+    --ls-primary-hover: #d86e37;
+    --ls-primary-foreground: #f4efe4;
+    --ls-primary-soft: rgba(196, 92, 38, 0.2);
+
+    --ls-secondary: #e6b84a;
+    --ls-secondary-hover: #f0d48a;
+    --ls-secondary-foreground: #061c1a;
+
+    --ls-muted: #134e48;
+    --ls-muted-foreground: rgba(244, 239, 228, 0.72);
+    --ls-accent: #134e48;
+    --ls-accent-foreground: #f4efe4;
+
+    --ls-border: rgba(244, 239, 228, 0.14);
+    --ls-input: rgba(244, 239, 228, 0.24);
+    --ls-ring: #e6b84a;
+    --ls-overlay: rgba(6, 28, 26, 0.65);
+    --ls-shadow-md: 0 12px 28px rgba(0, 0, 0, 0.32);
+    --ls-shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.5);
+
+    --ls-heading: #f4efe4;
+    --ls-lead: #f0d48a;
+    --ls-brand-gold: #e6b84a;
+    --ls-brand-gold-foreground: #061c1a;
+
+    --ls-destructive: #f87171;
+    --ls-destructive-soft: #4c1313;
+    --ls-destructive-foreground: #fecaca;
+    --ls-info: #93c5fd;
+    --ls-info-soft: #172554;
+    --ls-info-foreground: #dbeafe;
+    --ls-warning: #e6b84a;
+    --ls-warning-soft: rgba(230, 184, 74, 0.2);
+    --ls-warning-foreground: #f0d48a;
+    --ls-success: #3dd68c;
+    --ls-success-soft: #0f3a29;
+    --ls-success-foreground: #b8f5d6;
+
+    --ls-copied-fg: #137333;
+    --ls-copied-bg: #e6f4ea;
+    --ls-copied-border: #b7dfc2;
+    --ls-copy-fail-fg: #b42318;
+    --ls-copy-fail-bg: #fdecea;
+    --ls-copy-fail-border: #f5c2c0;
+
+    --ls-sponsor-bg: #ffffff;
+    --ls-sponsor-fg: #061c1a;
+    --ls-sponsor-opacity: 0.94;
+    --ls-sponsor-border: rgba(244, 239, 228, 0.18);
+    --ls-sponsor-dark-fg: #f4efe4;
+    --ls-sponsor-dark-border: rgba(244, 239, 228, 0.24);
+
+    --ls-font-body: "Be Vietnam Pro", "Helvetica Neue", system-ui, sans-serif;
+    --ls-font-display: "Fraunces", Georgia, serif;
+    --ls-font-display-scale: 1;
+    --ls-radius: 10px;
+  }
+}

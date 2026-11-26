@@ -15,5 +15,6 @@
 @import "./patterns/doc-layout/doc-layout.css";
 @import "./patterns/sponsor-grid/sponsor-grid.css";
 @import "./patterns/lang-switch/lang-switch.css";
+@import "./patterns/timeline/timeline.css";
 
 @import "./experimental/sheet/sheet.css";

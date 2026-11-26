@@ -3,6 +3,8 @@ import "../src/lsds.css";
 import "../src/themes/eglny.css";
 import "../src/themes/portal.css";
 import "../src/themes/lss.css";
+import "../src/themes/krewe.css";
+import "../src/themes/cpalss.css";
 import { initAll } from "../src/lsds.js";
 
 /** @type { import('@storybook/html-vite').Preview } */
@@ -58,6 +60,8 @@ const preview = {
         eglny: "eglny",
         portal: "portal",
         lss: "lss",
+        krewe: "krewe",
+        cpalss: "cpalss",
       },
       defaultTheme: "eglny",
       attributeName: "data-ls-theme",
