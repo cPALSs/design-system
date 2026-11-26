@@ -69,7 +69,7 @@
       "vendorDir": "vendor/lsds",
       "lockFile": "lsds.lock.json",
       "devPort": 8769,
-      "theme": "elkgrovetoydrive",
+      "theme": "verdant",
       "pilot": true
     },
     "status": {
