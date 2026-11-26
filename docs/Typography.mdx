@@ -1,0 +1,56 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Guidelines/Typography" />
+
+# Typography
+
+Every theme shares one type scale and one line-height system. Themes change the **font family** (and Krewe / cpalss.com loosen body leading); components read tokens, never literals.
+
+## Font families
+
+| Theme | Body (`--ls-font-body`) | Display (`--ls-font-display`) |
+|---|---|---|
+| `eglny` | Metropolis | Metropolis (`--ls-font-display-scale: 1.1`) |
+| `portal` | Segoe UI / system-ui | Segoe UI / system-ui |
+| `lss` | Inter | Inter |
+| `krewe` | Be Vietnam Pro | Fraunces |
+| `cpalss` | Be Vietnam Pro | Be Vietnam Pro |
+
+Every family must cover the full Vietnamese range (stacked diacritics like `ế`, `ộ`, `ẫ`). Check VI in Storybook before adopting a new face.
+
+## Type scale
+
+Fluid between 375px and 1280px viewports.
+
+| Token | Range | Use |
+|---|---|---|
+| `--ls-text-xs` | 0.72–0.78rem | Eyebrow labels, TOC section labels, "Copied!" toasts |
+| `--ls-text-sm` | 0.84–0.9rem | Secondary text, captions, nav links, TOC links |
+| `--ls-text-base` | 0.95–1.05rem | Body copy |
+| `--ls-text-lg` | 1.08–1.22rem | Lead paragraphs, card titles |
+| `--ls-text-xl` | 1.25–1.55rem | `h3` / section sub-heads |
+| `--ls-text-2xl` | 1.5–2.05rem | `h2` / section headings |
+| `--ls-text-3xl` | 1.85–2.85rem | `h1` / page titles |
+
+## Line height
+
+| Token | Value | Use |
+|---|---|---|
+| `--ls-line-height-body` | `1.55` (`1.65` on `krewe`, `cpalss`) | Paragraphs, list items, anything that wraps past two lines |
+| `--ls-line-height-heading` | `1.15` | Headings |
+| `--ls-line-height-ui` | `1.25` | Nav and TOC links, back links, buttons, chips, labels |
+| `1` | literal | Single-line glyph controls only: language code, icon buttons, heading `#` anchors |
+
+`--ls-line-height-body` and `--ls-font-body` are applied on every `[data-ls-theme]` root in the lowest cascade layer (`lsds.reset`), so components inherit them. A site's own unlayered `body { line-height }` still wins, which is how existing sites keep their tuned values.
+
+**Never drop body copy below `1.5`.** Vietnamese stacked diacritics rise above cap height; tight leading makes them touch the descenders of the line above. Multi-line VI headings at `1.15` deserve a check in Storybook with **Language → VI**.
+
+## Measure
+
+Keep running text near **42rem** (roughly 65–75 characters). EGLNY, Krewe, and cpalss.com already cap prose at 40–44rem. Wide doc columns (`.ls-doc-main`) should cap paragraphs rather than let them run the full grid width.
+
+## Don't
+
+- Hard-code `line-height` or `font-size` literals in a component when a token fits.
+- Set fixed heights on text containers (buttons, chips, nav items); use `min-height` so VI copy (15–25% longer) can wrap.
+- Uppercase multi-line Vietnamese; stacked marks on capitals collide first.

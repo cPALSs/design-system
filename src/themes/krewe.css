@@ -66,6 +66,7 @@
     --ls-font-body: "Be Vietnam Pro", "Helvetica Neue", system-ui, sans-serif;
     --ls-font-display: "Fraunces", Georgia, serif;
     --ls-font-display-scale: 1;
+    --ls-line-height-body: 1.65;
     --ls-radius: 10px;
   }
 }

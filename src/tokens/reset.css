@@ -3,4 +3,10 @@
   :where([data-ls-theme] *, [data-ls-theme] *::before, [data-ls-theme] *::after) {
     box-sizing: border-box;
   }
+
+  /* Lowest layer: an adopting site's own unlayered body rules still win. */
+  :where([data-ls-theme]) {
+    font-family: var(--ls-font-body);
+    line-height: var(--ls-line-height-body);
+  }
 }

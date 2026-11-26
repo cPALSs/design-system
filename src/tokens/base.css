@@ -37,6 +37,7 @@
     --ls-font-display-scale: 1;
     --ls-line-height-body: 1.55;
     --ls-line-height-heading: 1.15;
+    --ls-line-height-ui: 1.25;
 
     /* Z-index layers */
     --ls-z-nav: 100;
