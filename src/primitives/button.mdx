@@ -1,0 +1,43 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as ButtonStories from "./button.stories.js";
+
+<Meta of={ButtonStories} />
+
+# Button (`.ls-btn`)
+
+Standalone calls to action following the EGLNY `STYLE.md` hierarchy (one primary button per page), plus pill variants for Portal app toolbars.
+
+## Live example
+
+<Canvas of={ButtonStories.Hierarchy} />
+
+## HTML to copy
+
+```html
+<div class="ls-btn-row">
+  <a class="ls-btn ls-btn--primary" href="/apply/">Join the waitlist</a>
+  <a class="ls-btn ls-btn--secondary" href="/fund-the-festival/">Fund The Festival</a>
+  <a class="ls-btn ls-btn--tertiary" href="/packet.pdf">Sponsorship packet PDF</a>
+</div>
+```
+
+## Variants
+
+- `.ls-btn--primary` — primary page conversion (one per page)
+- `.ls-btn--secondary` — important alternative pathway
+- `.ls-btn--tertiary` — optional / supporting action
+- `.ls-btn--clear` — subtle dismiss / cancel
+- `.ls-btn--pill` / `.ls-btn--sm` / `.ls-btn--icon` — compact app pill actions (Portal `PillButton`)
+
+## Component CSS variables
+
+Override per context without duplicating button CSS (e.g. `.hero .ls-btn { --ls-btn-bg: var(--ls-brand-gold); }`):
+
+| Variable | Default |
+|---|---|
+| `--ls-btn-bg` | variant fill (`--ls-primary`, `--ls-secondary`, `--ls-surface-raised`) |
+| `--ls-btn-fg` | matching foreground token |
+| `--ls-btn-border` | variant border |
+| `--ls-btn-hover-bg` | variant hover fill |
+| `--ls-btn-radius` | `var(--ls-radius)` (`999px` for `--pill`) |
+| `--ls-btn-px` / `--ls-btn-py` | `1.55rem` / `0.9rem` |

@@ -1,0 +1,101 @@
+/* EXPERIMENTAL: ls-sheet — bottom sheet candidate incubated from LSS Lists filters */
+
+@layer lsds.experimental {
+  .ls-sheet-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: var(--ls-z-overlay);
+    background: var(--ls-overlay);
+  }
+
+  .ls-sheet-overlay[hidden] {
+    display: none;
+  }
+
+  .ls-sheet {
+    --ls-sheet-bg: var(--ls-card);
+    --ls-sheet-fg: var(--ls-card-foreground);
+    --ls-sheet-border: var(--ls-border);
+
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: var(--ls-z-drawer);
+    display: flex;
+    flex-direction: column;
+    max-height: min(70dvh, 28rem);
+    padding: 0 0 1rem;
+    background: var(--ls-sheet-bg);
+    color: var(--ls-sheet-fg);
+    border-top: 1px solid var(--ls-sheet-border);
+    border-radius: 1.1rem 1.1rem 0 0;
+    box-shadow: var(--ls-shadow-lg);
+    transform: translateY(110%);
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      transform var(--ls-duration-base) var(--ls-ease),
+      visibility var(--ls-duration-base) var(--ls-ease);
+  }
+
+  .ls-sheet.ls-is-open {
+    transform: translateY(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .ls-sheet-handle {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0.28rem 0.85rem;
+    border: 1px solid var(--ls-border);
+    border-radius: var(--ls-radius-pill);
+    background: var(--ls-sheet-bg);
+    color: var(--ls-muted-foreground);
+    cursor: pointer;
+    transform: translate(-50%, -50%);
+  }
+
+  .ls-sheet-handle:focus-visible {
+    outline: 2px solid var(--ls-ring);
+    outline-offset: 2px;
+  }
+
+  .ls-sheet-panel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding: 1.35rem 1.1rem 0.35rem;
+  }
+
+  .ls-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--ls-border);
+  }
+
+  .ls-sheet-title {
+    margin: 0;
+    font-family: var(--ls-font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ls-heading);
+  }
+
+  .ls-sheet-body {
+    flex: 1;
+    overflow-y: auto;
+    padding-top: 0.85rem;
+  }
+}

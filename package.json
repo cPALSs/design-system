@@ -1,0 +1,28 @@
+{
+  "name": "@cpalss/design-system",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Little Saigon Sacramento Design System (lsds) — framework-agnostic CSS tokens, .ls-* primitives/patterns, and small JS behaviors.",
+  "scripts": {
+    "build": "node tools/lsds.mjs build",
+    "dev": "node tools/lsds.mjs dev",
+    "sync": "node tools/lsds.mjs sync",
+    "status": "node tools/lsds.mjs status",
+    "check": "node tools/lsds.mjs check",
+    "shots": "node tools/lsds.mjs shots",
+    "storybook": "storybook dev -p 6006 --no-open",
+    "build-storybook": "storybook build"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "^10.6.9",
+    "@storybook/addon-docs": "^10.6.9",
+    "@storybook/addon-themes": "^10.6.9",
+    "@storybook/html-vite": "^10.6.9",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.65.1",
+    "storybook": "^10.6.9",
+    "vite": "^6.3.5"
+  }
+}

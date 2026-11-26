@@ -1,0 +1,78 @@
+@layer lsds.primitives {
+  .ls-card-grid-wrap {
+    container-type: inline-size;
+  }
+
+  .ls-card-grid {
+    --ls-card-grid-gap: 1rem;
+    display: grid;
+    gap: var(--ls-card-grid-gap);
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 640px) {
+    .ls-card-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @container (max-width: 560px) {
+    .ls-card-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .ls-card {
+    --ls-card-bg: var(--ls-card);
+    --ls-card-fg: var(--ls-card-foreground);
+    --ls-card-border: var(--ls-border);
+    --ls-card-hover-bg: var(--ls-surface-raised);
+    --ls-card-hover-border: var(--ls-primary);
+    --ls-card-pad: 1.25rem 1.35rem;
+
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: var(--ls-card-pad);
+    border: 1px solid var(--ls-card-border);
+    border-radius: var(--ls-radius);
+    background: var(--ls-card-bg);
+    color: var(--ls-card-fg);
+    text-decoration: none;
+    transition:
+      border-color var(--ls-duration-fast) ease,
+      background var(--ls-duration-fast) ease;
+  }
+
+  .ls-card--interactive:hover,
+  :where(a).ls-card:hover {
+    border-color: var(--ls-card-hover-border);
+    background: var(--ls-card-hover-bg);
+  }
+
+  .ls-card:focus-visible {
+    outline: 2px solid var(--ls-ring);
+    outline-offset: 2px;
+  }
+
+  .ls-card-title {
+    margin: 0;
+    font-family: var(--ls-font-body);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--ls-card-fg);
+  }
+
+  .ls-card-body {
+    margin: 0;
+    color: var(--ls-muted-foreground);
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+
+  .ls-card-cta {
+    margin-top: auto;
+    padding-top: 0.75rem;
+  }
+}

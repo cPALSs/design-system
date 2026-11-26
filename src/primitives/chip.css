@@ -1,0 +1,49 @@
+@layer lsds.primitives {
+  /* Status chips — semantics from Portal HUB_PATTERNS.md:
+     Needs you | Wait on Staff | Pending | Done | Optional | No actions */
+  .ls-chip {
+    --ls-chip-bg: var(--ls-muted);
+    --ls-chip-fg: var(--ls-muted-foreground);
+
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--ls-radius-pill);
+    background: var(--ls-chip-bg);
+    color: var(--ls-chip-fg);
+    font-family: var(--ls-font-body);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .ls-chip--needs-you {
+    --ls-chip-bg: var(--ls-destructive-soft);
+    --ls-chip-fg: var(--ls-destructive-foreground);
+  }
+
+  .ls-chip--staff {
+    --ls-chip-bg: var(--ls-info-soft);
+    --ls-chip-fg: var(--ls-info-foreground);
+  }
+
+  .ls-chip--pending {
+    --ls-chip-bg: var(--ls-warning-soft);
+    --ls-chip-fg: var(--ls-warning-foreground);
+  }
+
+  .ls-chip--done {
+    --ls-chip-bg: var(--ls-success-soft);
+    --ls-chip-fg: var(--ls-success-foreground);
+  }
+
+  .ls-chip--optional,
+  .ls-chip--na {
+    --ls-chip-bg: var(--ls-muted);
+    --ls-chip-fg: var(--ls-muted-foreground);
+  }
+}

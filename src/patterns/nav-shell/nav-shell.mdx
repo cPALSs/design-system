@@ -1,0 +1,42 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as NavStories from "./nav-shell.stories.js";
+
+<Meta of={NavStories} />
+
+# Nav Shell (`.ls-nav`)
+
+Sticky responsive navigation extracted from EGLNY: two-column drawer on mobile (`< 880px`) with native `inert` background locking and Escape key close; horizontal bar with hover/focus-within submenus on desktop (`>= 880px`), plus optional `[data-ls-scheme-toggle]` light/dark switch.
+
+<Canvas of={NavStories.Default} />
+
+## HTML to copy
+
+```html
+<div class="ls-nav-wrap">
+  <nav class="ls-nav" data-ls-nav aria-label="Main">
+    <div class="ls-nav-bar">
+      <a class="ls-nav-brand" href="/">Site Name</a>
+      <div class="ls-nav-end">
+        <button type="button" class="ls-nav-toggle" data-ls-nav-toggle aria-expanded="false" aria-controls="ls-drawer">
+          <span class="ls-nav-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="ls-sr-only">Open menu</span>
+        </button>
+      </div>
+    </div>
+    <div class="ls-nav-backdrop" data-ls-nav-backdrop hidden aria-hidden="true"></div>
+    <div id="ls-drawer" class="ls-nav-drawer" data-ls-nav-drawer aria-hidden="true">
+      <div class="ls-nav-links">...</div>
+    </div>
+  </nav>
+</div>
+```
+
+## Component CSS variables
+
+| Variable | Default |
+|---|---|
+| `--ls-nav-bg` | `color-mix(in srgb, var(--ls-card) 92%, transparent)` |
+| `--ls-nav-border` | `var(--ls-border)` |
+| `--ls-nav-link` | `var(--ls-foreground)` |
+| `--ls-nav-link-muted` | `var(--ls-muted-foreground)` |
+| `--ls-nav-link-active` | `var(--ls-primary)` |

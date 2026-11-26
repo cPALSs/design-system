@@ -1,0 +1,15 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as SheetStories from "./sheet.stories.js";
+
+<Meta of={SheetStories} />
+
+# Bottom Sheet (`.ls-sheet`) — Experimental
+
+Incubating candidate extracted from Little Saigon Sactown's Lists filter bottom sheet (`lists-filters-drawer`). Flagged as `experimental` in `lsds.lock.json` until verified across a second adopting site (e.g. EGLNY food menu mobile filter sheet).
+
+<Canvas of={SheetStories.BottomSheetOpen} />
+
+## Graduation checklist
+
+- Verify contrast and focus management across EGLNY dark, Portal light, and LSS paper in `lsds shots`.
+- Confirm adoption on a second site before moving from `src/experimental/sheet/` to `src/patterns/sheet/`.

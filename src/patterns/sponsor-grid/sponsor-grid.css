@@ -1,0 +1,100 @@
+@layer lsds.patterns {
+  .ls-sponsor-tier {
+    margin: 2rem 0;
+  }
+
+  .ls-sponsor-tier-heading {
+    margin: 0 0 1rem;
+    font-family: var(--ls-font-display);
+    font-weight: 600;
+    font-size: calc(1.15rem * var(--ls-font-display-scale));
+    color: var(--ls-brand-gold, var(--ls-primary));
+  }
+
+  .ls-sponsor-grid {
+    --ls-sponsor-grid-gap: 0.75rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ls-sponsor-min)), 1fr));
+    gap: var(--ls-sponsor-grid-gap);
+  }
+
+  @media (min-width: 640px) {
+    .ls-sponsor-grid {
+      --ls-sponsor-grid-gap: 1rem;
+    }
+  }
+
+  .ls-sponsor-grid--center {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: stretch;
+  }
+
+  .ls-sponsor-grid--center .ls-sponsor-card {
+    flex: 0 1 var(--ls-sponsor-min);
+    width: var(--ls-sponsor-min);
+    max-width: 100%;
+  }
+
+  .ls-sponsor-card {
+    --ls-sponsor-card-bg: var(--ls-sponsor-bg);
+    --ls-sponsor-card-fg: var(--ls-sponsor-fg);
+    --ls-sponsor-card-border: var(--ls-sponsor-border);
+
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: var(--ls-sponsor-aspect);
+    width: 100%;
+    min-height: 0;
+    padding: 0;
+    background: var(--ls-sponsor-card-bg);
+    opacity: var(--ls-sponsor-opacity);
+    border: 1px solid var(--ls-sponsor-card-border);
+    border-radius: var(--ls-radius);
+    text-align: center;
+    text-decoration: none;
+    color: var(--ls-sponsor-card-fg);
+    font-weight: 600;
+    font-size: 0.95rem;
+    overflow: hidden;
+    transition:
+      border-color var(--ls-duration-fast) ease,
+      color var(--ls-duration-fast) ease;
+  }
+
+  .ls-sponsor-card:hover {
+    border-color: var(--ls-primary);
+    color: var(--ls-primary);
+  }
+
+  .ls-sponsor-card:focus-visible {
+    outline: 2px solid var(--ls-ring);
+    outline-offset: 2px;
+  }
+
+  .ls-sponsor-card--on-dark {
+    --ls-sponsor-card-border: var(--ls-sponsor-dark-border);
+    --ls-sponsor-card-fg: var(--ls-sponsor-dark-fg);
+    opacity: 1;
+  }
+
+  .ls-sponsor-card > :where(:not(img)) {
+    max-width: calc(100% * var(--ls-sponsor-logo-scale));
+    max-height: calc(100% * var(--ls-sponsor-logo-scale));
+  }
+
+  .ls-sponsor-card > :where(img) {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: auto;
+    height: auto;
+    max-width: calc(100% * var(--ls-sponsor-logo-scale));
+    max-height: calc(100% * var(--ls-sponsor-logo-scale));
+    object-fit: contain;
+    object-position: center;
+  }
+}

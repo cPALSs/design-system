@@ -1,0 +1,94 @@
+{
+  "sites": {
+    "eglny": {
+      "label": "eglny.com",
+      "path": "~/cPALSs/Operations/Sites/eglny",
+      "kind": "static",
+      "vendorDir": "vendor/lsds",
+      "lockFile": "lsds.lock.json",
+      "devPort": 8765,
+      "theme": "eglny",
+      "pilot": true
+    },
+    "portal": {
+      "label": "portal.cpalss.com",
+      "path": "~/cPALSs/Community OS/portal/frontend",
+      "kind": "vite",
+      "vendorDir": "src/vendor/lsds",
+      "lockFile": "lsds.lock.json",
+      "devPort": 5173,
+      "theme": "portal",
+      "pilot": true
+    },
+    "lss": {
+      "label": "littlesaigonsac.town",
+      "path": "~/Bao Thoughts/Initiatives/Little Saigon Sactown/site",
+      "kind": "ssg",
+      "vendorDir": "src/vendor/lsds",
+      "lockFile": "lsds.lock.json",
+      "devPort": 4173,
+      "theme": "lss",
+      "pilot": true
+    },
+    "krewe": {
+      "label": "krewe.cpalss.com",
+      "path": "~/cPALSs/Operations/Sites/krewe",
+      "kind": "static",
+      "vendorDir": "vendor/lsds",
+      "lockFile": "lsds.lock.json",
+      "devPort": 8766,
+      "theme": "krewe",
+      "pilot": false
+    },
+    "cpalss": {
+      "label": "cpalss.com",
+      "path": "~/cPALSs/Operations/Sites/cpalss",
+      "kind": "static",
+      "vendorDir": "vendor/lsds",
+      "lockFile": "lsds.lock.json",
+      "devPort": 8767,
+      "theme": "cpalss",
+      "pilot": false
+    },
+    "greatlantern": {
+      "label": "greatlantern.com",
+      "path": "~/cPALSs/Operations/Sites/greatlantern",
+      "kind": "static",
+      "vendorDir": "vendor/lsds",
+      "lockFile": "lsds.lock.json",
+      "devPort": 8768,
+      "theme": "greatlantern",
+      "pilot": false
+    },
+    "elkgrovetoydrive": {
+      "label": "elkgrovetoydrive.com",
+      "path": "~/cPALSs/Operations/Sites/elkgrovetoydrive",
+      "kind": "static",
+      "vendorDir": "vendor/lsds",
+      "lockFile": "lsds.lock.json",
+      "devPort": 8769,
+      "theme": "elkgrovetoydrive",
+      "pilot": false
+    },
+    "status": {
+      "label": "status.cpalss.com",
+      "path": "~/cPALSs/Operations/Sites/status/frontend",
+      "kind": "vite",
+      "vendorDir": "src/vendor/lsds",
+      "lockFile": "lsds.lock.json",
+      "devPort": 5174,
+      "theme": "portal",
+      "pilot": false
+    },
+    "sacpassport": {
+      "label": "sacpassport.com",
+      "path": "~/Bao Thoughts/Initiatives/SacPassport",
+      "kind": "vite",
+      "vendorDir": "src/vendor/lsds",
+      "lockFile": "lsds.lock.json",
+      "devPort": 4180,
+      "theme": "sacpassport",
+      "pilot": false
+    }
+  }
+}

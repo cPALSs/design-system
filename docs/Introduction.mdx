@@ -1,0 +1,15 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Guidelines/Introduction" />
+
+# Little Saigon Sacramento Design System (`lsds`)
+
+`lsds` is the shared CSS token, class contract (`.ls-*`), and lightweight JavaScript behavior layer for sites across **Community Partners Advocate of Little Saigon Sacramento (cPALSs)** and Little Saigon Sacramento community sites.
+
+## Core rules
+
+1. **Same HTML and CSS everywhere.** Static GitHub Pages sites (`eglny.com`), Node SSGs (`littlesaigonsac.town`), and React/Vite apps (`portal.cpalss.com`) all consume the exact same `.ls-*` classes and `--ls-*` tokens.
+2. **Scoped themes.** Each site sets `data-ls-theme="<site>"` (and `data-ls-scheme="dark|light"` if dual-scheme) on `<html>`. Use the toolbar above to switch themes, light/dark scheme, EN/VI copy, and 375/768/1280px viewports.
+3. **Component-level overrides, never forks.** Components read local `--ls-<component>-*` variables that default to theme tokens. Tweak a component in one spot with CSS variables rather than duplicating its CSS.
+4. **Cascade-safe incremental adoption.** All design-system styles live inside `@layer lsds.reset, lsds.tokens, lsds.primitives, lsds.patterns, lsds.experimental;`. Unlayered site CSS keeps winning until old rules are removed.
+5. **Vendored on ship, live-overlaid in dev.** Run `node tools/lsds.mjs dev eglny portal lss --storybook` to iterate live without copying or publishing. Commit `design-system` first, then run `node tools/lsds.mjs sync <site>`.

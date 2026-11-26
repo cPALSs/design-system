@@ -1,0 +1,88 @@
+@layer lsds.primitives {
+  /* Native <dialog class="ls-dialog"> */
+  .ls-dialog {
+    --ls-dialog-bg: var(--ls-card);
+    --ls-dialog-fg: var(--ls-card-foreground);
+    --ls-dialog-border: var(--ls-border);
+    --ls-dialog-width: 28rem;
+
+    width: min(calc(100% - 2rem), var(--ls-dialog-width));
+    max-height: calc(100dvh - 2.5rem);
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    background: var(--ls-dialog-bg);
+    color: var(--ls-dialog-fg);
+    border: 1px solid var(--ls-dialog-border);
+    border-radius: var(--ls-radius-lg);
+    box-shadow: var(--ls-shadow-lg);
+  }
+
+  .ls-dialog::backdrop {
+    background: var(--ls-overlay);
+  }
+
+  /* React / declarative backdrop + card equivalent */
+  .ls-dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--ls-z-dialog);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    background: var(--ls-overlay);
+  }
+
+  .ls-dialog-card {
+    --ls-dialog-bg: var(--ls-card);
+    --ls-dialog-fg: var(--ls-card-foreground);
+    --ls-dialog-border: var(--ls-border);
+    --ls-dialog-width: 26rem;
+
+    width: min(100%, var(--ls-dialog-width));
+    max-height: calc(100dvh - 2.5rem);
+    overflow: auto;
+    padding: 1.25rem 1.35rem 1.5rem;
+    background: var(--ls-dialog-bg);
+    color: var(--ls-dialog-fg);
+    border: 1px solid var(--ls-dialog-border);
+    border-radius: var(--ls-radius-lg);
+    box-shadow: var(--ls-shadow-lg);
+  }
+
+  .ls-dialog-inner {
+    padding: 1.25rem 1.35rem 1.5rem;
+  }
+
+  .ls-dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .ls-dialog-title {
+    margin: 0;
+    font-family: var(--ls-font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--ls-heading);
+  }
+
+  .ls-dialog-body {
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--ls-foreground);
+  }
+
+  .ls-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+  }
+}

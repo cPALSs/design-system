@@ -1,0 +1,34 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as SponsorStories from "./sponsor-grid.stories.js";
+
+<Meta of={SponsorStories} />
+
+# Sponsor Grid (`.ls-sponsor-grid`, `.ls-sponsor-card`)
+
+Fixed `3 / 2` aspect-ratio logo cards with scale-based inset (`--ls-sponsor-logo-scale: 0.8`) so tall and wide marks never clip. Use `.ls-sponsor-grid--center` for incomplete homepage rows; default grid stays left-aligned for full sponsorship pages.
+
+<Canvas of={SponsorStories.Grid} />
+
+## HTML to copy
+
+```html
+<section class="ls-sponsor-tier">
+  <h2 class="ls-sponsor-tier-heading">Community Partners</h2>
+  <div class="ls-sponsor-grid">
+    <a class="ls-sponsor-card" href="https://example.org">
+      <img src="/assets/sponsors/partner.png" alt="Partner Name" />
+    </a>
+  </div>
+</section>
+```
+
+## Component CSS variables
+
+| Variable | Default |
+|---|---|
+| `--ls-sponsor-aspect` | `3 / 2` |
+| `--ls-sponsor-logo-scale` | `0.8` |
+| `--ls-sponsor-min` | `8.5rem` (`10rem` at `>= 640px`) |
+| `--ls-sponsor-card-bg` | `var(--ls-sponsor-bg)` |
+| `--ls-sponsor-card-fg` | `var(--ls-sponsor-fg)` |
+| `--ls-sponsor-card-border` | `var(--ls-sponsor-border)` |

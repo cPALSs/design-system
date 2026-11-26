@@ -1,0 +1,28 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as SectionStories from "./section.stories.js";
+
+<Meta of={SectionStories} />
+
+# Section & Editorial Primitives (`.ls-section`, `.ls-lead`, `.ls-link`)
+
+Hairline-separated content sections, lead paragraphs, muted prose, and accessible inline links.
+
+<Canvas of={SectionStories.EditorialSections} />
+
+## HTML to copy
+
+```html
+<section class="ls-section">
+  <h2 class="ls-section-heading">Partner with us</h2>
+  <p class="ls-lead">Lead summary sentence.</p>
+  <p class="ls-muted">Secondary note with <a class="ls-link" href="/team/">an inline link</a>.</p>
+</section>
+```
+
+## Tokens read
+
+- `--ls-border` — hairline between consecutive `.ls-section` blocks
+- `--ls-heading` / `--ls-font-display` / `--ls-font-display-scale` — `.ls-section-heading`
+- `--ls-lead` — `.ls-lead`
+- `--ls-muted-foreground` — `.ls-muted`
+- `--ls-primary` / `--ls-primary-hover` — `.ls-link`

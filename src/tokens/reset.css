@@ -1,0 +1,6 @@
+@layer lsds.reset {
+  :where([data-ls-theme]),
+  :where([data-ls-theme] *, [data-ls-theme] *::before, [data-ls-theme] *::after) {
+    box-sizing: border-box;
+  }
+}

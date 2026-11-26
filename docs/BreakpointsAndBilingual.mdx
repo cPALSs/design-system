@@ -1,0 +1,25 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Guidelines/Breakpoints and Bilingual Copy" />
+
+# Breakpoints & Bilingual (EN / VI) Copy
+
+## Standard breakpoints
+
+| Width | Layout behavior |
+|---|---|
+| `375px` | Mobile baseline. Single-column cards, full-width buttons in `.ls-btn-row`, mobile nav drawer, bottom sheets (`ls-sheet`). |
+| `640px` | Two-column card grids (`.ls-card-grid`), wider sponsor grid floor (`10rem`). |
+| `880px` | Desktop navigation bar (`.ls-nav`) replaces mobile drawer. |
+| `1100px` | Two-column document layout (`.ls-doc-layout`) reveals sticky paged "On this page" TOC rail (`200px`). |
+| `1280px` | Desktop verification baseline. |
+
+Inside components, prefer CSS container queries (`@container`) so a card inside a narrow doc column stacks even on a wide viewport.
+
+## Vietnamese (NAVV / vi-US) text tolerance
+
+Vietnamese labels run **15–25% longer** than English equivalents and include stacked diacritics (`ế`, `ộ`, `ử`).
+
+- Avoid fixed pixel heights on buttons, chips, and nav items; use `min-height` and `line-height >= 1.25`.
+- Always toggle the **Language** toolbar control to **VI** in Storybook (and check `lsds shots` contact sheets) before graduating any component from `experimental/`.
+- Use North American Vernacular Vietnamese (`vi-US`) for public community copy.

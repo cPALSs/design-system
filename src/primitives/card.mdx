@@ -1,0 +1,35 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as CardStories from "./card.stories.js";
+
+<Meta of={CardStories} />
+
+# Card (`.ls-card`)
+
+Container-query responsive card grid extracted from EGLNY's `.resource-card` / `.resource-card-grid`. Inside a narrow column (`<= 560px` container), `.ls-card-grid` stays single-column automatically even on desktop viewports.
+
+<Canvas of={CardStories.Grid} />
+
+## HTML to copy
+
+```html
+<div class="ls-card-grid-wrap">
+  <div class="ls-card-grid">
+    <a class="ls-card ls-card--interactive" href="/vendors/">
+      <h3 class="ls-card-title">Vendor booths</h3>
+      <p class="ls-card-body">Apply for a food, craft, or nonprofit table.</p>
+    </a>
+  </div>
+</div>
+```
+
+## Component CSS variables
+
+| Variable | Default |
+|---|---|
+| `--ls-card-bg` | `var(--ls-card)` |
+| `--ls-card-fg` | `var(--ls-card-foreground)` |
+| `--ls-card-border` | `var(--ls-border)` |
+| `--ls-card-hover-bg` | `var(--ls-surface-raised)` |
+| `--ls-card-hover-border` | `var(--ls-primary)` |
+| `--ls-card-pad` | `1.25rem 1.35rem` |
+| `--ls-card-grid-gap` | `1rem` |

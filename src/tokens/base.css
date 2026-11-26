@@ -1,0 +1,71 @@
+@layer lsds.tokens {
+  :root {
+    /* Fluid spacing scale (Utopia-style 375px -> 1280px) */
+    --ls-space-3xs: clamp(0.25rem, 0.22rem + 0.12vw, 0.3125rem);
+    --ls-space-2xs: clamp(0.5rem, 0.45rem + 0.22vw, 0.625rem);
+    --ls-space-xs: clamp(0.75rem, 0.68rem + 0.3vw, 0.9375rem);
+    --ls-space-sm: clamp(1rem, 0.9rem + 0.44vw, 1.25rem);
+    --ls-space-md: clamp(1.25rem, 1.1rem + 0.66vw, 1.625rem);
+    --ls-space-lg: clamp(1.75rem, 1.45rem + 1.3vw, 2.5rem);
+    --ls-space-xl: clamp(2.25rem, 1.8rem + 1.9vw, 3.25rem);
+    --ls-space-2xl: clamp(3rem, 2.3rem + 3vw, 4.5rem);
+
+    /* Fluid type scale (Utopia-style) */
+    --ls-text-xs: clamp(0.72rem, 0.7rem + 0.09vw, 0.78rem);
+    --ls-text-sm: clamp(0.84rem, 0.81rem + 0.12vw, 0.9rem);
+    --ls-text-base: clamp(0.95rem, 0.92rem + 0.15vw, 1.05rem);
+    --ls-text-lg: clamp(1.08rem, 1.02rem + 0.28vw, 1.22rem);
+    --ls-text-xl: clamp(1.25rem, 1.12rem + 0.55vw, 1.55rem);
+    --ls-text-2xl: clamp(1.5rem, 1.28rem + 0.95vw, 2.05rem);
+    --ls-text-3xl: clamp(1.85rem, 1.45rem + 1.75vw, 2.85rem);
+
+    /* Layout & geometry */
+    --ls-radius-sm: 6px;
+    --ls-radius: 10px;
+    --ls-radius-lg: 14px;
+    --ls-radius-pill: 999px;
+    --ls-nav-height: 3.5rem;
+    --ls-max-width: 960px;
+    --ls-doc-max-width: 1200px;
+    --ls-doc-pad-x: clamp(1.25rem, 4vw, 3rem);
+    --ls-toc-width: 200px;
+    --ls-toc-gap: 2.5rem;
+
+    /* Typography defaults */
+    --ls-font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --ls-font-display: var(--ls-font-body);
+    --ls-font-display-scale: 1;
+    --ls-line-height-body: 1.55;
+    --ls-line-height-heading: 1.15;
+
+    /* Z-index layers */
+    --ls-z-nav: 100;
+    --ls-z-submenu: 110;
+    --ls-z-overlay: 550;
+    --ls-z-drawer: 600;
+    --ls-z-dialog: 1000;
+
+    /* Motion */
+    --ls-duration-fast: 150ms;
+    --ls-duration-base: 240ms;
+    --ls-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Sponsor card geometry (shared across festival/program grids) */
+    --ls-sponsor-aspect: 3 / 2;
+    --ls-sponsor-logo-scale: 0.8;
+    --ls-sponsor-min: 8.5rem;
+  }
+
+  @media (min-width: 640px) {
+    :root {
+      --ls-sponsor-min: 10rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --ls-duration-fast: 1ms;
+      --ls-duration-base: 1ms;
+    }
+  }
+}

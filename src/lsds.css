@@ -1,0 +1,19 @@
+/* Little Saigon Sacramento Design System (lsds) — canonical bundle entry */
+@layer lsds.reset, lsds.tokens, lsds.primitives, lsds.patterns, lsds.experimental;
+
+@import "./tokens/reset.css";
+@import "./tokens/base.css";
+
+@import "./primitives/button.css";
+@import "./primitives/card.css";
+@import "./primitives/section.css";
+@import "./primitives/chip.css";
+@import "./primitives/field.css";
+@import "./primitives/dialog.css";
+
+@import "./patterns/nav-shell/nav-shell.css";
+@import "./patterns/doc-layout/doc-layout.css";
+@import "./patterns/sponsor-grid/sponsor-grid.css";
+@import "./patterns/lang-switch/lang-switch.css";
+
+@import "./experimental/sheet/sheet.css";

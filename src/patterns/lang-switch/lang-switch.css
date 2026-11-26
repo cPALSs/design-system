@@ -1,0 +1,49 @@
+@layer lsds.patterns {
+  .ls-lang-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .ls-lang-toggle {
+    --ls-lang-bg: var(--ls-card);
+    --ls-lang-fg: var(--ls-muted-foreground);
+    --ls-lang-border: var(--ls-border);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--ls-lang-border);
+    border-radius: var(--ls-radius-pill);
+    background: var(--ls-lang-bg);
+    color: var(--ls-lang-fg);
+    cursor: pointer;
+    transition:
+      border-color var(--ls-duration-fast) ease,
+      color var(--ls-duration-fast) ease;
+  }
+
+  .ls-lang-toggle:hover {
+    border-color: var(--ls-primary);
+    color: var(--ls-primary);
+  }
+
+  .ls-lang-toggle:focus-visible {
+    outline: 2px solid var(--ls-ring);
+    outline-offset: 2px;
+  }
+
+  .ls-lang-code {
+    display: block;
+    font-family: var(--ls-font-body);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+}

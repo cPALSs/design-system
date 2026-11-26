@@ -1,0 +1,28 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as LangStories from "./lang-switch.stories.js";
+
+<Meta of={LangStories} />
+
+# Language Switch (`.ls-lang-switch`)
+
+Circular `EN` / `VI` language button shared by Little Saigon Sactown, Little Saigon Krewe, and Phở for Seniors. Updates `<html lang>`, persists to `localStorage`, and dispatches `ls:lang-change` on `document`.
+
+<Canvas of={LangStories.EnViToggle} />
+
+## HTML to copy
+
+```html
+<div class="ls-lang-switch">
+  <button type="button" class="ls-lang-toggle" data-ls-lang-toggle aria-label="Switch language">
+    <span class="ls-lang-code" aria-hidden="true">EN</span>
+  </button>
+</div>
+```
+
+## Component CSS variables
+
+| Variable | Default |
+|---|---|
+| `--ls-lang-bg` | `var(--ls-card)` |
+| `--ls-lang-fg` | `var(--ls-muted-foreground)` |
+| `--ls-lang-border` | `var(--ls-border)` |

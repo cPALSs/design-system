@@ -1,0 +1,28 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as ChipStories from "./chip.stories.js";
+
+<Meta of={ChipStories} />
+
+# Status Chip (`.ls-chip`)
+
+Operational status pills carrying the exact semantics from Portal's `HUB_PATTERNS.md`.
+
+<Canvas of={ChipStories.AllStatuses} />
+
+## HTML to copy
+
+```html
+<span class="ls-chip ls-chip--needs-you">Needs you</span>
+<span class="ls-chip ls-chip--staff">Wait on Staff</span>
+<span class="ls-chip ls-chip--pending">Pending</span>
+<span class="ls-chip ls-chip--done">Done</span>
+<span class="ls-chip ls-chip--optional">Optional</span>
+<span class="ls-chip ls-chip--na">No actions</span>
+```
+
+## Component CSS variables
+
+| Variable | Default |
+|---|---|
+| `--ls-chip-bg` | semantic soft token (`--ls-destructive-soft`, `--ls-info-soft`, `--ls-warning-soft`, `--ls-success-soft`, `--ls-muted`) |
+| `--ls-chip-fg` | matching semantic foreground token |

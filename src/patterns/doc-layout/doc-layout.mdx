@@ -1,0 +1,35 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as DocStories from "./doc-layout.stories.js";
+
+<Meta of={DocStories} />
+
+# Doc Layout & Sticky TOC (`.ls-doc-layout`)
+
+Two-column long-form document layout (`>= 1100px`) with sticky paged "On this page" rail, scroll-spy, URL hash sync, and `#` heading permalink copy buttons. Unifies the diverged `doc-scroll.js` copies across EGLNY, Great Lantern, Toy Drive, and Krewe.
+
+<Canvas of={DocStories.WithStickyToc} />
+
+## HTML to copy
+
+```html
+<div class="ls-doc-layout">
+  <nav class="ls-doc-toc" data-ls-toc aria-label="On this page">
+    <p class="ls-doc-toc-label">On this page</p>
+    <a class="ls-doc-toc-link" href="#overview" data-toc-target="overview">Overview</a>
+  </nav>
+  <div class="ls-doc-main">
+    <section class="ls-doc-section" id="overview">
+      <h2 class="ls-section-heading" id="overview">Overview</h2>
+      <p>Section content...</p>
+    </section>
+  </div>
+</div>
+```
+
+## Component CSS variables
+
+| Variable | Default |
+|---|---|
+| `--ls-doc-toc-col` | `var(--ls-toc-width)` (`200px`) |
+| `--ls-doc-gap` | `var(--ls-toc-gap)` (`2.5rem`) |
+| `--ls-doc-max-width` | `1200px` |

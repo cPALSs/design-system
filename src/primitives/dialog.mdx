@@ -1,0 +1,39 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as DialogStories from "./dialog.stories.js";
+
+<Meta of={DialogStories} />
+
+# Dialog (`.ls-dialog`, `.ls-dialog-card`)
+
+Supports native `<dialog class="ls-dialog">` with `showModal()` (built-in Escape key, focus trap, and `::backdrop`) as well as declarative `.ls-dialog-backdrop` + `.ls-dialog-card` overlays for React portals.
+
+<Canvas of={DialogStories.DialogCardPreview} />
+
+## HTML to copy (native `<dialog>`)
+
+```html
+<dialog class="ls-dialog" id="confirm-slot">
+  <div class="ls-dialog-inner">
+    <div class="ls-dialog-header">
+      <h2 class="ls-dialog-title">Confirm load-in slot</h2>
+      <button type="button" class="ls-icon-btn" onclick="this.closest('dialog').close()" aria-label="Close">✕</button>
+    </div>
+    <div class="ls-dialog-body">
+      <p>Vehicles must clear the lawn by 6:00 PM.</p>
+    </div>
+    <div class="ls-dialog-actions">
+      <button type="button" class="ls-btn ls-btn--tertiary ls-btn--sm">Cancel</button>
+      <button type="button" class="ls-btn ls-btn--primary ls-btn--sm">Save</button>
+    </div>
+  </div>
+</dialog>
+```
+
+## Component CSS variables
+
+| Variable | Default |
+|---|---|
+| `--ls-dialog-bg` | `var(--ls-card)` |
+| `--ls-dialog-fg` | `var(--ls-card-foreground)` |
+| `--ls-dialog-border` | `var(--ls-border)` |
+| `--ls-dialog-width` | `28rem` (`26rem` on `.ls-dialog-card`) |

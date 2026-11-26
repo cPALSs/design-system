@@ -1,0 +1,29 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as FieldStories from "./field.stories.js";
+
+<Meta of={FieldStories} />
+
+# Form Field (`.ls-field`)
+
+Accessible labeled inputs, selects, textareas, hints, and error states designed for Portal hubs and festival sign-up forms without globally styling bare `<input>` or `<label>` elements.
+
+<Canvas of={FieldStories.FormFields} />
+
+## HTML to copy
+
+```html
+<div class="ls-field">
+  <label class="ls-field-label" for="org-name">Organization name</label>
+  <input class="ls-field-input" id="org-name" type="text" />
+  <p class="ls-field-hint">Shown publicly on the festival map.</p>
+</div>
+```
+
+## Component CSS variables
+
+| Variable | Default |
+|---|---|
+| `--ls-field-bg` | `var(--ls-card)` |
+| `--ls-field-fg` | `var(--ls-foreground)` |
+| `--ls-field-border` | `var(--ls-input)` |
+| `--ls-field-radius` | `var(--ls-radius-sm)` |

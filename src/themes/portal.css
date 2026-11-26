@@ -1,0 +1,75 @@
+/* Portal theme — portal.cpalss.com (warm stone + rust primary + HUB_PATTERNS chips) */
+
+@layer lsds.tokens {
+  [data-ls-theme="portal"] {
+    color-scheme: light;
+
+    --ls-background: #ffffff;
+    --ls-foreground: #1a1a1a;
+    --ls-card: #ffffff;
+    --ls-card-foreground: #1a1a1a;
+    --ls-surface-raised: #f6f4f0;
+
+    --ls-primary: #9a3412;
+    --ls-primary-hover: #7c2d12;
+    --ls-primary-foreground: #ffffff;
+    --ls-primary-soft: #ffedd5;
+
+    --ls-secondary: #f6f4f0;
+    --ls-secondary-hover: #ebe7df;
+    --ls-secondary-foreground: #1c1917;
+
+    --ls-muted: #f1f1ef;
+    --ls-muted-foreground: #57534e;
+    --ls-accent: #f5f5f4;
+    --ls-accent-foreground: #1c1917;
+
+    --ls-border: #e7e5e4;
+    --ls-input: #d6d3d1;
+    --ls-ring: #9a3412;
+    --ls-overlay: rgba(28, 25, 23, 0.45);
+    --ls-shadow-md: 0 2px 6px rgba(60, 64, 67, 0.14);
+    --ls-shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.18);
+
+    --ls-heading: #1c1917;
+    --ls-lead: #57534e;
+
+    /* Status tones (HUB_PATTERNS.md parity) */
+    --ls-destructive: #991b1b;
+    --ls-destructive-soft: #fee2e2;
+    --ls-destructive-foreground: #991b1b;
+
+    --ls-info: #3730a3;
+    --ls-info-soft: #e0e7ff;
+    --ls-info-foreground: #3730a3;
+
+    --ls-warning: #92400e;
+    --ls-warning-soft: #fef3c7;
+    --ls-warning-foreground: #92400e;
+
+    --ls-success: #166534;
+    --ls-success-soft: #dcfce7;
+    --ls-success-foreground: #166534;
+
+    /* Copy feedback */
+    --ls-copied-fg: #137333;
+    --ls-copied-bg: #e6f4ea;
+    --ls-copied-border: #b7dfc2;
+    --ls-copy-fail-fg: #b42318;
+    --ls-copy-fail-bg: #fdecea;
+    --ls-copy-fail-border: #f5c2c0;
+
+    /* Sponsor cards */
+    --ls-sponsor-bg: #ffffff;
+    --ls-sponsor-fg: #1c1917;
+    --ls-sponsor-opacity: 1;
+    --ls-sponsor-border: #e7e5e4;
+    --ls-sponsor-dark-fg: #f5f5f4;
+    --ls-sponsor-dark-border: rgba(245, 245, 244, 0.22);
+
+    --ls-font-body: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --ls-font-display: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --ls-font-display-scale: 1;
+    --ls-radius: 10px;
+  }
+}
