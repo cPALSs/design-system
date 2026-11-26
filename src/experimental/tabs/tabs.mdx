@@ -1,0 +1,44 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as TabsStories from "./tabs.stories.js";
+
+<Meta of={TabsStories} />
+
+# Tabs (`.ls-tabs`)
+
+Switch between sibling views inside a card, section, or roster without leaving the page. Ships in two styles: **underline** (default, for section/card tabs) and **segmented** (`.ls-tabs--segmented`, for compact filters or roster views).
+
+Add `data-ls-tabs` on static pages to enable `LSDS.initTabs()` (click + `ArrowLeft`/`ArrowRight`/`Home`/`End` keyboard navigation and `ls:tab-change` events). React/SPA apps can omit `data-ls-tabs` and drive `aria-selected` + `hidden` with component state.
+
+## Underline (default)
+
+<Canvas of={TabsStories.Underline} />
+
+## Segmented (`.ls-tabs--segmented`)
+
+<Canvas of={TabsStories.Segmented} />
+
+## HTML to copy
+
+```html
+<div class="ls-tabs" data-ls-tabs>
+  <div class="ls-tablist" role="tablist" aria-label="Booth details">
+    <button type="button" class="ls-tab" role="tab" id="t-1" aria-selected="true" aria-controls="p-1">Overview</button>
+    <button type="button" class="ls-tab" role="tab" id="t-2" aria-selected="false" aria-controls="p-2">
+      Checklist <span class="ls-tab-count">3</span>
+    </button>
+  </div>
+  <div class="ls-tabpanel" role="tabpanel" id="p-1" aria-labelledby="t-1">...</div>
+  <div class="ls-tabpanel" role="tabpanel" id="p-2" aria-labelledby="t-2" hidden>...</div>
+</div>
+```
+
+## Component CSS variables
+
+| Variable | Default |
+|---|---|
+| `--ls-tab-fg` | `var(--ls-muted-foreground)` |
+| `--ls-tab-fg-hover` | `var(--ls-foreground)` |
+| `--ls-tab-fg-active` | `var(--ls-primary)` |
+| `--ls-tab-accent` | `var(--ls-primary)` |
+| `--ls-tab-border` | `var(--ls-border)` |
+| `--ls-tab-pad-y` / `--ls-tab-pad-x` | `0.55rem` / `0.9rem` |
