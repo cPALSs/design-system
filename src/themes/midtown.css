@@ -1,0 +1,83 @@
+/* Midtown theme — littlesaigonsac.town (warm paper + rust + gold + Inter typography) */
+
+@layer lsds.tokens {
+  [data-ls-theme="midtown"],
+  [data-ls-theme="lss"] {
+    color-scheme: light;
+
+    --ls-background: #f4ead8;
+    --ls-foreground: #1c140f;
+    --ls-card: #fffaf1;
+    --ls-card-foreground: #1c140f;
+    --ls-surface-raised: #efe3cc;
+
+    --ls-primary: #9b1d14;
+    --ls-primary-hover: #6e120c;
+    --ls-primary-foreground: #fffaf1;
+    --ls-primary-soft: rgba(155, 29, 20, 0.12);
+
+    --ls-secondary: #efe3cc;
+    --ls-secondary-hover: #e7dcc8;
+    --ls-secondary-foreground: #1c140f;
+
+    --ls-muted: #e7dcc8;
+    --ls-muted-foreground: #5c4a3e;
+    --ls-accent: #efe3cc;
+    --ls-accent-foreground: #1c140f;
+
+    --ls-border: rgba(28, 20, 15, 0.12);
+    --ls-input: rgba(28, 20, 15, 0.22);
+    --ls-ring: #9b1d14;
+    --ls-overlay: rgba(28, 20, 15, 0.38);
+    --ls-shadow-md: 0 10px 30px rgba(28, 20, 15, 0.08);
+    --ls-shadow-lg: 0 -12px 40px rgba(28, 20, 15, 0.16);
+
+    --ls-heading: #1c140f;
+    --ls-lead: #5c4a3e;
+
+    --ls-destructive: #9b1d14;
+    --ls-destructive-soft: rgba(155, 29, 20, 0.12);
+    --ls-destructive-foreground: #6e120c;
+    --ls-info: #3b257b;
+    --ls-info-soft: rgba(59, 37, 123, 0.12);
+    --ls-info-foreground: #3b257b;
+    --ls-warning: #8a661a;
+    --ls-warning-soft: rgba(184, 146, 58, 0.2);
+    --ls-warning-foreground: #5a4210;
+    --ls-success: #1b6b3a;
+    --ls-success-soft: rgba(27, 107, 58, 0.12);
+    --ls-success-foreground: #14532d;
+
+    --ls-copied-fg: #137333;
+    --ls-copied-bg: #e6f4ea;
+    --ls-copied-border: #b7dfc2;
+    --ls-copy-fail-fg: #b42318;
+    --ls-copy-fail-bg: #fdecea;
+    --ls-copy-fail-border: #f5c2c0;
+
+    /* Brand extras (Midtown / LSS identity) */
+    --ls-brand-gold: #b8923a;
+    --ls-brand-gold-foreground: #1c140f;
+    --ls-brand-purple: #3b257b;
+    --ls-brand-red: #f61729;
+    --ls-brand-yellow: #e6c715;
+    --ls-brand-hero-fill: linear-gradient(
+      11.54deg,
+      #3b257b 0%,
+      #f61729 50%,
+      #e6c715 100%
+    );
+
+    --ls-sponsor-bg: #fffaf1;
+    --ls-sponsor-fg: #1c140f;
+    --ls-sponsor-opacity: 1;
+    --ls-sponsor-border: rgba(28, 20, 15, 0.14);
+    --ls-sponsor-dark-fg: #fffaf1;
+    --ls-sponsor-dark-border: rgba(255, 250, 241, 0.22);
+
+    /* Midtown keeps its own Inter type identity (other themes share base.css Metropolis) */
+    --ls-font-body: "Inter", "Helvetica Neue", system-ui, sans-serif;
+    --ls-font-display: "Inter", "Helvetica Neue", system-ui, sans-serif;
+    --ls-font-display-scale: 1;
+  }
+}

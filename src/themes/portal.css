@@ -1,3 +1,2 @@
-/* Portal theme — portal.cpalss.com shares the cPALSs palette and the shared typography */
-
-@import "./cpalss.css";
+/* Site alias — portal.cpalss.com uses the Cà phê theme */
+@import "./caphe.css";

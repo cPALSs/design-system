@@ -1,12 +1,10 @@
 import { withThemeByDataAttribute } from "@storybook/addon-themes";
 import "../src/lsds.css";
 import "../src/fonts/metropolis.css";
-import "../src/themes/eglny.css";
-import "../src/themes/portal.css";
-import "../src/themes/lss.css";
-import "../src/themes/krewe.css";
-import "../src/themes/cpalss.css";
-import "../src/themes/elkgrovetoydrive.css";
+import "../src/themes/caphe.css";
+import "../src/themes/vermillion.css";
+import "../src/themes/verdant.css";
+import "../src/themes/midtown.css";
 import { initAll } from "../src/lsds.js";
 
 /** @type { import('@storybook/html-vite').Preview } */
@@ -38,7 +36,7 @@ const preview = {
     },
   },
   initialGlobals: {
-    theme: "eglny",
+    theme: "Vermillion",
     scheme: "dark",
     locale: "en",
   },
@@ -59,19 +57,29 @@ const preview = {
   decorators: [
     withThemeByDataAttribute({
       themes: {
-        eglny: "eglny",
-        portal: "portal",
-        lss: "lss",
-        krewe: "krewe",
-        cpalss: "cpalss",
-        elkgrovetoydrive: "elkgrovetoydrive",
+        "Cà phê": "caphe",
+        Vermillion: "vermillion",
+        Verdant: "verdant",
+        Midtown: "midtown",
       },
-      defaultTheme: "eglny",
+      defaultTheme: "Vermillion",
       attributeName: "data-ls-theme",
     }),
     (Story, context) => {
-      const theme = context.globals.theme || "eglny";
-      const scheme = context.globals.scheme || (theme === "eglny" || theme === "elkgrovetoydrive" ? "dark" : "light");
+      const themeMap = {
+        "Cà phê": "caphe",
+        Vermillion: "vermillion",
+        Verdant: "verdant",
+        Midtown: "midtown",
+        caphe: "caphe",
+        vermillion: "vermillion",
+        verdant: "verdant",
+        midtown: "midtown",
+      };
+      const theme = themeMap[context.globals.theme] || "vermillion";
+      const scheme =
+        context.globals.scheme ||
+        (theme === "vermillion" || theme === "verdant" ? "dark" : "light");
       const locale = context.globals.locale || "en";
 
       document.documentElement.setAttribute("data-ls-theme", theme);
