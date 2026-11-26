@@ -1,21 +1,17 @@
-import { Meta } from "@storybook/addon-docs/blocks";
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as ChipStories from "../src/primitives/chip.stories.js";
 
 <Meta title="Guidelines/Status Chips" />
 
 # Status Chips (Portal `HUB_PATTERNS.md` Standard)
 
-Status chips carry fixed operational semantics across Sponsor Hub (`/s/{token}`), Vendor Hub (`/v/{token}`), and admin views. Keep label text and visual tone aligned.
+Status chips carry fixed operational semantics across Sponsor Hub (`/s/{token}`), Vendor Hub (`/v/{token}`), and admin views. Keep label text and visual tone aligned. Switch **Theme**, **Scheme**, and **Language** in the toolbar to check every combination.
 
-| Chip | Class | Meaning |
-|---|---|---|
-| **Needs you** | `.ls-chip--needs-you` | Partner or vendor owes an action **right now** (choosing load-in day, uploading COI/ack) |
-| **Wait on Staff** | `.ls-chip--staff` | Staff owes a **pre-event** action right now (reviewing upload, assigning booth, issuing pass) |
-| **Pending** | `.ls-chip--pending` | Future / event-day / milestone-gated item — neither side is blocked today |
-| **Done** | `.ls-chip--done` | Completed, approved, or checked in |
-| **Optional** | `.ls-chip--optional` | Not required to seat or clear (post-event survey, optional brand/web card) |
-| **No actions** | `.ls-chip--na` | Informational card only (e.g. complimentary $0 fee card) |
+<Canvas of={ChipStories.Legend} />
 
 ## Invariants
 
 - If a card header attention badge says **Needs you**, its Checklist tab must contain at least one **Needs you** row.
 - Event-day arrival and teardown items always stay **Pending** until completed — never **Wait on Staff** or **Needs you** ahead of event day.
+
+<Canvas of={ChipStories.InHubChecklist} />

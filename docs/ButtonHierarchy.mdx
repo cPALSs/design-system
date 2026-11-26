@@ -1,23 +1,20 @@
-import { Meta } from "@storybook/addon-docs/blocks";
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as ButtonStories from "../src/primitives/button.stories.js";
 
 <Meta title="Guidelines/Button Hierarchy" />
 
 # Button Hierarchy (EGLNY `STYLE.md` Standard)
 
-Buttons are for standalone actions the reader should take on this page. Use inline links (`.ls-link`) for in-prose references.
+Buttons are for standalone actions the reader should take on this page. Use inline links (`.ls-link`) for in-prose references. Switch **Theme**, **Scheme**, and **Language** in the toolbar to see each site's buttons.
 
 ## One primary CTA per page
 
-| Class | Role | Examples |
-|---|---|---|
-| `.ls-btn .ls-btn--primary` | **One** main conversion per page | Apply on Idealist, Join the waitlist, Email inquiry |
-| `.ls-btn .ls-btn--secondary` | Other important paths | Fund The Festival, path choosers, Register as vendor |
-| `.ls-btn .ls-btn--tertiary` | Optional / supporting | Sponsorship packet PDF, Discord, Close, See the registry |
-| `.ls-btn .ls-btn--clear` | Subtle / inline cancel | Clear filters, Dismiss |
-| `.ls-btn .ls-btn--pill` | Compact app action pills (Portal) | Join, Export, Share link |
+<Canvas of={ButtonStories.Reference} />
+
+<Canvas of={ButtonStories.OnePrimaryPerPage} />
 
 ## Rules
 
 - Do not use a bare `→` text link for a CTA that should be a button.
 - Path-finder controls that only scroll the page are **secondary**, never primary.
-- On narrow viewports (`<= 479px`), non-pill buttons inside `.ls-btn-row` expand to full width for comfortable thumb tapping.
+- On narrow viewports (`<= 479px`), non-pill buttons inside `.ls-btn-row` expand to full width for comfortable thumb tapping. Docs render wider than that, so open the [Mobile: full-width row](?path=/story/primitives-button--mobile-full-width-row) story (pinned to 375px) to see it.
