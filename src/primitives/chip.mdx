@@ -26,3 +26,11 @@ Operational status pills carrying the exact semantics from Portal's `HUB_PATTERN
 |---|---|
 | `--ls-chip-bg` | semantic soft token (`--ls-destructive-soft`, `--ls-info-soft`, `--ls-warning-soft`, `--ls-success-soft`, `--ls-muted`) |
 | `--ls-chip-fg` | matching semantic foreground token |
+| `--ls-chip-pad-y` | `0.2rem` |
+| `--ls-chip-leading` | `1.25` |
+
+## Optical centering
+
+Chip labels are all caps, so in browsers that support `text-box` (Chrome, Safari) the chip trims its text box to cap height and adds the trimmed space back as padding. Letters sit dead center and the chip stays `--ls-chip-pad-y × 2 + --ls-chip-leading × 1em` tall in every theme font. Firefox keeps the untrimmed `inline-flex` layout.
+
+Because of that the chip is `inline-block` where trimming applies. Don't override `display` on `.ls-chip` (padding would double up), and give any icon inside `vertical-align: middle` rather than relying on flex `gap`.
