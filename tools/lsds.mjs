@@ -606,9 +606,22 @@ function startStaticOverlayServer(site, sseClients) {
     res.end(data);
   });
 
-  server.listen(site.devPort, "127.0.0.1", () => {
-    console.log(`[${site.id}] http://127.0.0.1:${site.devPort}/ (overlay /${site.vendorDir}/* → design-system/dist)`);
+  let boundPort = site.devPort;
+  let attempts = 0;
+  server.on("error", (err) => {
+    if (err.code === "EADDRINUSE" && attempts < 20) {
+      attempts += 1;
+      boundPort += 1;
+      server.listen(boundPort, "127.0.0.1");
+      return;
+    }
+    console.error(`[${site.id}] server error:`, err.message);
   });
+  server.on("listening", () => {
+    const note = boundPort !== site.devPort ? ` (requested ${site.devPort} busy)` : "";
+    console.log(`[${site.id}] http://127.0.0.1:${boundPort}/${note} (overlay /${site.vendorDir}/* → design-system/dist)`);
+  });
+  server.listen(boundPort, "127.0.0.1");
 
   // Watch site's own CSS/JS/HTML for reload too
   try {
