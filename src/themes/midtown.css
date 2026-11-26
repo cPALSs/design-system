@@ -80,4 +80,15 @@
     --ls-font-display: "Inter", "Helvetica Neue", system-ui, sans-serif;
     --ls-font-display-scale: 1;
   }
+
+  /* Media chrome (lightbox): always dark, independent of scheme */
+  [data-ls-theme="midtown"],
+  [data-ls-theme="lss"] {
+    --ls-media-bg: rgb(0 0 0 / 0.94);
+    --ls-media-fg: rgb(255 255 255);
+    --ls-media-muted: rgb(255 255 255 / 0.72);
+    --ls-media-chip: rgb(255 255 255 / 0.14);
+    --ls-media-chip-hover: rgb(255 255 255 / 0.26);
+    --ls-media-video-bg: rgb(0 0 0);
+  }
 }

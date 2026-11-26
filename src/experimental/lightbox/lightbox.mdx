@@ -1,0 +1,109 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as LightboxStories from "./lightbox.stories.js";
+
+<Meta of={LightboxStories} />
+
+# Lightbox (`.ls-lightbox`)
+
+One full-screen media viewer for the whole design system: flyers, photo galleries, uploaded video, and YouTube. It is built on native `<dialog>`, so focus trapping, `Escape`, and the top layer come from the browser. The library adds prev/next, arrow keys, captions, a counter, scroll lock, and focus return to the trigger.
+
+Use it for media that is worth enlarging. Use a plain link for documents, and a `dialog` primitive for confirmations or forms.
+
+## Single image
+
+<Canvas of={LightboxStories.Single} />
+
+```html
+<button type="button" class="ls-btn ls-btn--secondary"
+  data-ls-lightbox
+  data-ls-lightbox-src="/posters/2026.jpg"
+  data-ls-lightbox-alt="Flier"
+  data-ls-lightbox-caption="10th Annual Toy Drive Celebration — District 56">View flier</button>
+```
+
+## Gallery (prev / next)
+
+Triggers that share `data-ls-lightbox-group` open as one set. Arrow keys and the on-screen chevrons step through them.
+
+<Canvas of={LightboxStories.Gallery} />
+
+```html
+<a href="/assets/photos/2025-1.jpg" data-ls-lightbox data-ls-lightbox-group="photos"
+   data-ls-lightbox-caption="2025 parade">
+  <img src="/assets/photos/2025-1-thumb.jpg" alt="" />
+</a>
+```
+
+## Extra actions (Share, Download)
+
+Pass `renderChrome` to `initLightbox` (or to `openLightbox` options). It runs each time an item is shown and appends into the action bar. Use `.ls-lightbox-action` for consistent pill buttons.
+
+<Canvas of={LightboxStories.WithActions} />
+
+```js
+LSDS.initLightbox(document, {
+  renderChrome(item, container) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ls-lightbox-action";
+    btn.textContent = "Share";
+    btn.addEventListener("click", () => navigator.share?.({ url: item.src }));
+    container.appendChild(btn);
+  },
+});
+```
+
+## Video and YouTube
+
+```html
+<button data-ls-lightbox data-ls-lightbox-video="/media/clip.mp4" data-ls-lightbox-poster="/media/clip.jpg">Play clip</button>
+<button data-ls-lightbox data-ls-lightbox-youtube="dQw4w9WgXcQ">Watch on YouTube</button>
+```
+
+YouTube opens in `youtube-nocookie.com` with `autoplay=1`. Video and iframes stop when the viewer closes.
+
+## Programmatic (SPA)
+
+Static sites get the same functions as `window.LSDS.openLightbox` and `window.LSDS.closeLightbox`. Bundled apps import them from the vendored `lsds.js`.
+
+```js
+import { openLightbox, closeLightbox } from "./vendor/lsds/lsds.js";
+
+openLightbox(
+  [
+    { src: "/posters/a.jpg", alt: "Poster A", caption: "Poster A" },
+    { src: "/posters/b.jpg", alt: "Poster B", caption: "Poster B" },
+  ],
+  0,
+  { trigger: event.currentTarget },
+);
+```
+
+## Attributes
+
+| Attribute | On | Meaning |
+|---|---|---|
+| `data-ls-lightbox` | trigger | Marks a trigger. Required. |
+| `data-ls-lightbox-src` | trigger | Image URL. Falls back to `href` on `<a>`, then to the child `<img src>`. |
+| `data-ls-lightbox-alt` | trigger | Alt text. Falls back to the child `<img alt>`. |
+| `data-ls-lightbox-caption` | trigger | Caption under the media. |
+| `data-ls-lightbox-group` | trigger | Gallery name. Triggers with the same value form one set. |
+| `data-ls-lightbox-video` | trigger | Direct video URL. Shows native controls. |
+| `data-ls-lightbox-poster` | trigger | Optional video poster image. |
+| `data-ls-lightbox-youtube` | trigger | YouTube video ID. |
+
+## Labels
+
+Close, Previous, and Next labels follow `<html lang>`. English and Vietnamese are built in.
+
+## Component CSS variables
+
+| Variable | Default |
+|---|---|
+| `--ls-media-bg` | `rgb(0 0 0 / 0.94)` (backdrop; theme token) |
+| `--ls-media-fg` | `rgb(255 255 255)` (theme token) |
+| `--ls-media-muted` | `rgb(255 255 255 / 0.72)` (theme token) |
+| `--ls-media-chip` / `--ls-media-chip-hover` | `rgb(255 255 255 / 0.14)` / `0.26` (theme tokens) |
+| `--ls-lightbox-pad` | `3.5rem` (space reserved for the close button) |
+
+Media chrome is always dark, in both light and dark schemes, so photos and video stay consistent across themes. The `--ls-media-*` tokens live in each theme file for that reason.

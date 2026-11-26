@@ -65,4 +65,16 @@
     --ls-sponsor-dark-fg: #fbf8f1;
     --ls-sponsor-dark-border: rgba(251, 248, 241, 0.22);
   }
+
+  /* Media chrome (lightbox): always dark, independent of scheme */
+  [data-ls-theme="caphe"],
+  [data-ls-theme="cpalss"],
+  [data-ls-theme="portal"] {
+    --ls-media-bg: rgb(0 0 0 / 0.94);
+    --ls-media-fg: rgb(255 255 255);
+    --ls-media-muted: rgb(255 255 255 / 0.72);
+    --ls-media-chip: rgb(255 255 255 / 0.14);
+    --ls-media-chip-hover: rgb(255 255 255 / 0.26);
+    --ls-media-video-bg: rgb(0 0 0);
+  }
 }

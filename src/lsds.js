@@ -10,6 +10,7 @@ import { initLangSwitch } from "./patterns/lang-switch/lang-switch.js";
 import { initSheets } from "./experimental/sheet/sheet.js";
 import { initTocDrawer } from "./experimental/toc-drawer/toc-drawer.js";
 import { initTabs } from "./experimental/tabs/tabs.js";
+import { initLightbox, openLightbox, closeLightbox } from "./experimental/lightbox/lightbox.js";
 
 export {
   initNavShell,
@@ -21,6 +22,9 @@ export {
   initSheets,
   initTocDrawer,
   initTabs,
+  initLightbox,
+  openLightbox,
+  closeLightbox,
 };
 
 export function initAll(root = document, options = {}) {
@@ -29,6 +33,7 @@ export function initAll(root = document, options = {}) {
   initLangSwitch(root, options.lang);
   initSheets(root);
   initTabs(root);
+  initLightbox(root);
   if (root.querySelector?.("[data-ls-toc]")) {
     initDocScroll(options.docScroll);
   }
@@ -47,6 +52,9 @@ if (typeof window !== "undefined") {
     initSheets,
     initTocDrawer,
     initTabs,
+    initLightbox,
+    openLightbox,
+    closeLightbox,
   };
 
   if (document.readyState === "loading") {
