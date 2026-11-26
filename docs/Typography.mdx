@@ -28,7 +28,7 @@ Everything a long-form page uses: headings, lead, body with inline emphasis and 
 
 The shared values live in `src/tokens/base.css`; only `lss` overrides them. Metropolis ships with the design system in `src/fonts/` (`metropolis.css` plus six `.woff2` weights).
 
-Every family must cover the full Vietnamese range (stacked diacritics like `ế`, `ộ`, `ẫ`). Check VI in Storybook before adopting a new face. **Known gap:** upstream Metropolis is missing 44 of the 52 lowercase Vietnamese letters (`ơ`, `ư`, `ạ`, `ế`, `ộ`, …), so those letters currently fall back to the system font. A Vietnamese-complete Metropolis build will replace the files in `src/fonts/` under the same names.
+Every family must cover the full Vietnamese range (stacked diacritics like `ế`, `ộ`, `ẫ`). Check VI in Storybook before adopting a new face. The LSDS Metropolis build covers every Vietnamese letter (all 134, upper and lower case), so VI text never falls back to the system font. Latin pairs keep upstream Metropolis kerning; tone-marked letters are unkerned by design so marks don't collide under `T`, `V`, or `Y` overhangs. Sources, licensing, and rebuild steps are in `src/fonts/FONTLOG.md`.
 
 ## Type scale
 

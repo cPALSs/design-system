@@ -1,6 +1,5 @@
 /* Metropolis (Chris Simpson, Unlicense) — shared typeface for eglny, portal, krewe, cpalss.
-   Upstream files lack most Vietnamese letters (ơ ư ạ ế ộ …); browsers fall back per glyph
-   until a Vietnamese-complete build replaces these files under the same names. */
+   Modified LSDS build with full Vietnamese coverage and upstream v11 kerning; see FONTLOG.md. */
 
 @font-face {
   font-family: "Metropolis";
