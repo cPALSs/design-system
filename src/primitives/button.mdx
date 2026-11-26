@@ -41,3 +41,12 @@ Override per context without duplicating button CSS (e.g. `.hero .ls-btn { --ls-
 | `--ls-btn-hover-bg` | variant hover fill |
 | `--ls-btn-radius` | `var(--ls-radius)` (`999px` for `--pill`) |
 | `--ls-btn-px` / `--ls-btn-py` | `1.55rem` / `0.9rem` |
+
+## Optical centering
+
+Labels are trimmed to cap height (`text-box: trim-both cap alphabetic`) so the capital letters sit at the visual center instead of the ascender-to-descender box. Button heights are unchanged: `max(2 × --ls-btn-py + --ls-btn-leading × 1em, --ls-btn-min-h)`.
+
+- **Text-only buttons** become `inline-block` so the label itself can be trimmed.
+- **Buttons with element children** (icon + `<span>` label, Portal `PillButton`) stay `inline-flex`; text-only children are trimmed and icons are left alone.
+- Set heights with `--ls-btn-min-h` and `--ls-btn-py` rather than `min-height` / `padding` on `.ls-btn`, and don't override `display`.
+- Firefox (no `text-box` yet) keeps the untrimmed flex layout.
