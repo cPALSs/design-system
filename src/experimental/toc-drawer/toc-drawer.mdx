@@ -1,0 +1,53 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as DrawerStories from "./toc-drawer.stories.js";
+
+<Meta of={DrawerStories} />
+
+# TOC Drawer (`[data-ls-toc-drawer]`) — Experimental
+
+On viewports below `1100px`, where the [Doc Layout](?path=/docs/patterns-doc-layout--docs) rail is hidden, a floating button in the bottom-right corner slides the same "On this page" nav in from the left. At `1100px` and up nothing changes: the sticky rail shows and the button is gone.
+
+The canvas below runs in its own frame at the docs column width (under `1100px`), so it shows the drawer already open. The **Closed** and **Open** stories pin the 375px phone viewport; **Desktop** pins 1280px to confirm the button disappears.
+
+<Canvas of={DrawerStories.Open} />
+
+## Adopt
+
+Add one attribute to an existing doc layout. The script injects the button and overlay; no extra markup.
+
+```html
+<div class="ls-doc-layout" data-ls-toc-drawer>
+  <nav class="ls-doc-toc" data-ls-toc aria-label="On this page">…</nav>
+  <div class="ls-doc-main">…</div>
+</div>
+```
+
+The attribute value is an optional selector for content to make `inert` while the drawer is open (default `.ls-doc-main`).
+
+## Behavior
+
+- The button's accessible name comes from the nav's `aria-label`, so it's localized for free ("On this page" / "Trên trang này"), with `aria-expanded` and `aria-controls`.
+- While open the same button shows ✕ and closes the drawer; it sits above the overlay so the close control never moves.
+- Opening focuses the current section's link and scrolls it into view inside the drawer.
+- Closes on: button, overlay tap, `Escape`, picking a section, or widening past `1100px`.
+- Page scroll is locked while open (`.ls-toc-drawer-lock` on `<html>`), and released before the browser jumps to the picked section.
+- Reuses the one nav, so scroll-spy, `aria-current`, and hash sync from `doc-toc.js` work in the drawer too. Desktop paging stays off in the drawer; every link shows and the drawer scrolls.
+
+## Component CSS variables
+
+| Variable | Default |
+|---|---|
+| `--ls-toc-fab-bg` | `var(--ls-primary)` |
+| `--ls-toc-fab-bg-hover` | `var(--ls-primary-hover)` |
+| `--ls-toc-fab-fg` | `var(--ls-primary-foreground)` |
+| `--ls-toc-fab-size` | `3.25rem` |
+| `--ls-toc-drawer-bg` | `var(--ls-card)` |
+| `--ls-toc-drawer-fg` | `var(--ls-card-foreground)` |
+| `--ls-toc-drawer-border` | `var(--ls-border)` |
+| `--ls-toc-drawer-width` | `min(20rem, 85vw)` |
+
+## Graduation checklist
+
+- Check the button doesn't collide with a site's own floating elements (back-to-top, chat widgets) on EGLNY, Krewe, and GLF doc pages.
+- Verify EN + VI across EGLNY dark, Portal light, and LSS paper in `lsds shots`.
+- Adopt on one real site, then move to `src/patterns/doc-layout/`.

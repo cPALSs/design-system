@@ -139,6 +139,106 @@
     }
   }
 
+  /* TOC contents: shared by the desktop rail and any mobile presentation (e.g. toc-drawer). */
+  .ls-doc-toc-label {
+    margin: 0 0 0.75rem;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ls-muted-foreground);
+    font-weight: 600;
+  }
+
+  .ls-doc-toc-label--section {
+    margin: 1.15rem 0 0.75rem;
+  }
+
+  .ls-doc-toc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem;
+    margin: 0 0 0.75rem;
+  }
+
+  .ls-doc-toc-head .ls-doc-toc-label {
+    margin: 0;
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .ls-doc-toc-pager {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0;
+  }
+
+  .ls-doc-toc-pager[hidden] {
+    display: none;
+  }
+
+  .ls-doc-toc-page-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--ls-muted-foreground);
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .ls-doc-toc-page-btn:hover:not(:disabled) {
+    color: var(--ls-primary);
+  }
+
+  .ls-doc-toc-page-btn:focus-visible {
+    color: var(--ls-primary);
+    outline: 2px solid var(--ls-ring);
+    outline-offset: 1px;
+  }
+
+  .ls-doc-toc-page-btn:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  .ls-doc-toc-foot {
+    margin: 0.55rem 0 0;
+    padding: 0.55rem 0 0;
+    border-top: 1px solid var(--ls-border);
+  }
+
+  .ls-doc-toc-link {
+    display: block;
+    padding: 0.45rem 0 0.45rem 0.65rem;
+    margin-left: -0.65rem;
+    color: var(--ls-muted-foreground);
+    text-decoration: none;
+    font-size: 0.92rem;
+    line-height: var(--ls-line-height-ui);
+    border-left: 2px solid transparent;
+  }
+
+  .ls-doc-toc-link:hover {
+    color: var(--ls-foreground);
+  }
+
+  .ls-doc-toc-link.ls-is-active,
+  .ls-doc-toc-link[aria-current="location"] {
+    color: var(--ls-primary);
+    border-left-color: var(--ls-primary);
+    font-weight: 600;
+  }
+
   @media (min-width: 1100px) {
     .ls-doc-layout {
       display: grid;
@@ -158,107 +258,8 @@
       padding: 0.5rem 0;
     }
 
-    .ls-doc-toc-label {
-      margin: 0 0 0.75rem;
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--ls-muted-foreground);
-      font-weight: 600;
-    }
-
-    .ls-doc-toc-label--section {
-      margin: 1.15rem 0 0.75rem;
-    }
-
-    .ls-doc-toc-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.25rem;
-      margin: 0 0 0.75rem;
-    }
-
-    .ls-doc-toc-head .ls-doc-toc-label {
-      margin: 0;
-      flex: 1 1 auto;
-      min-width: 0;
-      white-space: nowrap;
-    }
-
-    .ls-doc-toc-pager {
-      display: flex;
-      flex: 0 0 auto;
-      align-items: center;
-      gap: 0;
-    }
-
-    .ls-doc-toc-pager[hidden] {
-      display: none;
-    }
-
-    .ls-doc-toc-page-btn {
-      appearance: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 1.35rem;
-      height: 1.35rem;
-      margin: 0;
-      padding: 0;
-      border: 0;
-      border-radius: 3px;
-      background: transparent;
-      color: var(--ls-muted-foreground);
-      cursor: pointer;
-      line-height: 1;
-    }
-
-    .ls-doc-toc-page-btn:hover:not(:disabled) {
-      color: var(--ls-primary);
-    }
-
-    .ls-doc-toc-page-btn:focus-visible {
-      color: var(--ls-primary);
-      outline: 2px solid var(--ls-ring);
-      outline-offset: 1px;
-    }
-
-    .ls-doc-toc-page-btn:disabled {
-      opacity: 0.3;
-      cursor: default;
-    }
-
     .ls-doc-toc-page-off {
       display: none;
-    }
-
-    .ls-doc-toc-foot {
-      margin: 0.55rem 0 0;
-      padding: 0.55rem 0 0;
-      border-top: 1px solid var(--ls-border);
-    }
-
-    .ls-doc-toc-link {
-      display: block;
-      padding: 0.45rem 0 0.45rem 0.65rem;
-      margin-left: -0.65rem;
-      color: var(--ls-muted-foreground);
-      text-decoration: none;
-      font-size: 0.92rem;
-      line-height: var(--ls-line-height-ui);
-      border-left: 2px solid transparent;
-    }
-
-    .ls-doc-toc-link:hover {
-      color: var(--ls-foreground);
-    }
-
-    .ls-doc-toc-link.ls-is-active,
-    .ls-doc-toc-link[aria-current="location"] {
-      color: var(--ls-primary);
-      border-left-color: var(--ls-primary);
-      font-weight: 600;
     }
   }
 }
