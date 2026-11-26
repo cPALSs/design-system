@@ -1,0 +1,206 @@
+/* EXPERIMENTAL: ls-checklist — digital checklist (collapsible sections of collapsible
+   items with status chips), incubated from Portal's Sponsor / Vendor Hubs (/s, /v) */
+
+@layer lsds.experimental {
+  .ls-checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+
+  .ls-checklist-section {
+    --ls-checklist-bg: var(--ls-card);
+    --ls-checklist-fg: var(--ls-card-foreground);
+    --ls-checklist-border: var(--ls-border);
+    --ls-checklist-open-border: color-mix(in oklab, var(--ls-primary) 35%, var(--ls-border));
+    --ls-checklist-radius: var(--ls-radius-lg);
+    --ls-checklist-pad-x: 1.15rem;
+    --ls-checklist-pad-y: 1.05rem;
+
+    display: block;
+    border: 1px solid var(--ls-checklist-border);
+    border-radius: var(--ls-checklist-radius);
+    background: var(--ls-checklist-bg);
+    color: var(--ls-checklist-fg);
+    transition: border-color var(--ls-duration-fast) ease;
+  }
+
+  .ls-checklist-section[open] {
+    border-color: var(--ls-checklist-open-border);
+  }
+
+  /* Header row: title, then the chip cluster (chips + caret) at the end.
+     The cluster wraps under the title only when both can't fit. Summary text
+     (optional) spans below, so toggling never moves the header row. */
+  .ls-checklist-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+    padding: var(--ls-checklist-pad-y) var(--ls-checklist-pad-x);
+    border-radius: calc(var(--ls-checklist-radius) - 1px);
+  }
+
+  .ls-checklist-head:focus-visible {
+    outline-offset: -2px;
+    border-radius: calc(var(--ls-checklist-radius) - 1px);
+  }
+
+  .ls-checklist-item-row:focus-visible {
+    outline-offset: -2px;
+    border-radius: calc(var(--ls-checklist-item-radius) - 1px);
+  }
+
+  .ls-checklist-title {
+    --ls-checklist-leading: 1.3;
+
+    flex: 1 1 7rem;
+    min-width: 0;
+    margin: 0;
+    font-family: var(--ls-font-display);
+    font-size: calc(1.15rem * var(--ls-font-display-scale));
+    font-weight: 700;
+    line-height: var(--ls-checklist-leading);
+    color: var(--ls-checklist-fg);
+  }
+
+  .ls-checklist-chips {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.35rem;
+    margin-inline-start: auto;
+  }
+
+  .ls-checklist-chips > .ls-collapsible-caret {
+    margin-inline-start: 0.25rem;
+  }
+
+  .ls-checklist-summary {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--ls-muted-foreground);
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+
+  .ls-checklist-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding: 0 var(--ls-checklist-pad-x) var(--ls-checklist-pad-y);
+  }
+
+  /* Items: caret | label | chip, with an optional note under the label.
+     The chip wraps under the label only when both can't fit. Static items (no
+     caret) indent the label by the caret slot so labels line up. */
+  .ls-checklist-items {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ls-checklist-item {
+    --ls-checklist-item-bg: color-mix(in oklab, var(--ls-muted) 45%, var(--ls-card));
+    --ls-checklist-item-hover-bg: var(--ls-muted);
+    --ls-checklist-item-border: var(--ls-border);
+    --ls-checklist-item-radius: var(--ls-radius);
+    --ls-checklist-item-pad-x: 0.65rem;
+    --ls-checklist-item-pad-y: 0.55rem;
+    --ls-checklist-item-gap: 0.4rem;
+    --ls-checklist-item-caret-box: 0.8rem;
+    --ls-collapsible-caret-box: var(--ls-checklist-item-caret-box);
+    --ls-collapsible-caret-size: 0.8rem;
+    --ls-collapsible-gap: var(--ls-checklist-item-gap);
+
+    display: block;
+    border: 1px solid var(--ls-checklist-item-border);
+    border-radius: var(--ls-checklist-item-radius);
+    background: var(--ls-checklist-item-bg);
+  }
+
+  .ls-checklist-item-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.15rem var(--ls-checklist-item-gap);
+    padding: var(--ls-checklist-item-pad-y) var(--ls-checklist-item-pad-x);
+    border-radius: calc(var(--ls-checklist-item-radius) - 1px);
+    transition: background var(--ls-duration-fast) ease;
+  }
+
+  :where(summary).ls-checklist-item-row:hover {
+    background: var(--ls-checklist-item-hover-bg);
+  }
+
+  .ls-checklist-item[open] > .ls-checklist-item-row {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  .ls-checklist-item-label {
+    --ls-checklist-leading: 1.4;
+
+    flex: 1 1 7rem;
+    min-width: 0;
+    font-size: 0.92rem;
+    line-height: var(--ls-checklist-leading);
+  }
+
+  .ls-checklist-item-label:first-child,
+  .ls-checklist-item-note,
+  .ls-checklist-item-body {
+    --ls-checklist-indent: calc(var(--ls-checklist-item-caret-box) + var(--ls-checklist-item-gap));
+  }
+
+  .ls-checklist-item-label:first-child {
+    margin-inline-start: var(--ls-checklist-indent);
+  }
+
+  .ls-checklist-item-row > .ls-chip {
+    flex: none;
+    margin-inline-start: auto;
+  }
+
+  .ls-checklist-item-note {
+    flex-basis: 100%;
+    margin: 0;
+    padding-inline-start: var(--ls-checklist-indent);
+    color: var(--ls-muted-foreground);
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+
+  .ls-checklist-item > .ls-checklist-item-body {
+    padding: 0.1rem var(--ls-checklist-item-pad-x) 0.75rem
+      calc(var(--ls-checklist-item-pad-x) + var(--ls-checklist-indent));
+    color: var(--ls-muted-foreground);
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+
+  .ls-checklist-item-body :where(p, ul) {
+    margin: 0 0 0.6rem;
+  }
+
+  .ls-checklist-item-body :where(ul) {
+    padding-inline-start: 1.1rem;
+  }
+
+  .ls-checklist-item-body > :where(:last-child) {
+    margin-bottom: 0;
+  }
+
+  /* Trim title and label to cap height (padding adds the space back) so the
+     caret, chips, and text share one optical center. */
+  @supports (text-box: trim-both cap alphabetic) {
+    .ls-checklist-title,
+    .ls-checklist-item-label {
+      padding-block: calc((var(--ls-checklist-leading) * 1em - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+  }
+}

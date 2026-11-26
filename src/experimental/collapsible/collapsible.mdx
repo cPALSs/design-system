@@ -1,0 +1,59 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as CollapsibleStories from "./collapsible.stories.js";
+
+<Meta of={CollapsibleStories} />
+
+# Collapsible (`.ls-collapsible`) — Experimental
+
+A disclosure primitive: native `<details>` / `<summary>` with the browser marker hidden and a token-colored caret. It toggles with click, `Enter`, or `Space` and needs no JS. On its own it's a plain show/hide row (FAQs, "more details"). Nested inside itself with status chips, it becomes a [Digital Checklist](?path=/docs/experimental-digital-checklist--docs).
+
+## Caret at end
+
+The default. The caret sits after the label, points down when closed, and flips up when open. Use it when the whole row is a heading for what's below.
+
+<Canvas of={CollapsibleStories.CaretEnd} />
+
+## Caret at start
+
+Add `.ls-collapsible--caret-start` to the `<details>`. The caret leads the label (disclosure-tree style), points right when closed and down when open, and the body indents to line up with the label. Use it for items in a list.
+
+<Canvas of={CollapsibleStories.CaretStart} />
+
+## HTML to copy
+
+```html
+<details class="ls-collapsible">
+  <summary class="ls-collapsible-summary">
+    <span>What should I bring on load-in day?</span>
+    <span class="ls-collapsible-caret" aria-hidden="true"></span>
+  </summary>
+  <div class="ls-collapsible-body">…</div>
+</details>
+
+<details class="ls-collapsible ls-collapsible--caret-start">
+  <summary class="ls-collapsible-summary">
+    <span class="ls-collapsible-caret" aria-hidden="true"></span>
+    <span>Step 1 — Upload documents</span>
+  </summary>
+  <div class="ls-collapsible-body">…</div>
+</details>
+```
+
+- The caret only reacts to its own `<details>`, so collapsibles can nest without inner carets flipping with the outer one.
+- `<summary>` only allows phrasing content plus a heading, so use `<span>` (not `<p>` or `<div>`) inside it.
+- To control open state from a framework, bind the `open` attribute and listen for the `toggle` event.
+
+## Component CSS variables
+
+| Variable | Default |
+|---|---|
+| `--ls-collapsible-caret` / `--ls-collapsible-caret-hover` | `var(--ls-muted-foreground)` / `var(--ls-foreground)` |
+| `--ls-collapsible-caret-box` | `1.35rem` (square slot the caret rotates in) |
+| `--ls-collapsible-caret-size` | `0.9rem` (glyph) |
+| `--ls-collapsible-gap` | `0.5rem` (caret to label; also sets the caret-start body indent) |
+
+Caret rotation uses `--ls-duration-fast`, which drops to `1ms` under `prefers-reduced-motion`.
+
+## Graduation checklist
+
+- Used by at least one site directly or through [Digital Checklist](?path=/docs/experimental-digital-checklist--docs) before moving to `src/primitives/collapsible.css`.

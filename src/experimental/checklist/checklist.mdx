@@ -1,0 +1,92 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as ChecklistStories from "./checklist.stories.js";
+
+<Meta of={ChecklistStories} />
+
+# Digital Checklist (`.ls-checklist`) — Experimental
+
+A checklist people work through online: collapsible sections of collapsible items, each carrying a status chip. It's [Collapsible](?path=/docs/experimental-collapsible--docs) nested inside itself, plus [Status Chips](?path=/docs/guidelines-status-chips--docs). Incubated from Portal's Sponsor Hub (`/s/{token}`) and Vendor Hub (`/v/{token}`); see it in context in **Page Layouts / Compositions / Sponsor Hub Card**.
+
+<Canvas of={ChecklistStories.Collapsible} />
+
+## Sections
+
+A section is a card whose header row stays put in both states: title on the left, then the status chip(s), then the caret (`.ls-collapsible-caret`, caret at end) at the far right. Chips and caret live together in `.ls-checklist-chips`, so the caret always stays right of the chip; when the title and chips can't share a line (long Vietnamese chips on a phone), the whole cluster wraps under the title, right-aligned. An optional `.ls-checklist-summary` line sits under the header row and stays visible either way, so toggling never reflows the header.
+
+<Canvas of={ChecklistStories.Collapsed} />
+
+## Items
+
+Each item is a caret-start collapsible (`.ls-collapsible--caret-start`): caret on the **left**, pointing right when closed and down when open. The label, chip, and optional `.ls-checklist-item-note` share the row (the chip wraps under the label only when it has to); the body indents to line up with the label. An item with nothing to reveal uses a `<div>` instead of `<details>` and drops the caret; its label still lines up with the others.
+
+There are no divider lines between a header and its body; the card and item borders already frame them. Title and label text are trimmed to cap height (like `.ls-chip`), so the caret, chip, and text share one optical center.
+
+## HTML to copy
+
+```html
+<div class="ls-checklist">
+  <details class="ls-collapsible ls-checklist-section" open>
+    <summary class="ls-collapsible-summary ls-checklist-head">
+      <h2 class="ls-checklist-title">Booth &amp; Load-in</h2>
+      <span class="ls-checklist-chips">
+        <span class="ls-chip ls-chip--needs-you">Needs you</span>
+        <span class="ls-collapsible-caret" aria-hidden="true"></span>
+      </span>
+      <span class="ls-checklist-summary">Confirm your arrival window before Friday setup.</span>
+    </summary>
+    <div class="ls-collapsible-body ls-checklist-body">
+      <ul class="ls-checklist-items">
+        <li>
+          <details class="ls-collapsible ls-collapsible--caret-start ls-checklist-item">
+            <summary class="ls-collapsible-summary ls-checklist-item-row">
+              <span class="ls-collapsible-caret" aria-hidden="true"></span>
+              <span class="ls-checklist-item-label">Load-in plans set</span>
+              <span class="ls-chip ls-chip--needs-you">Needs you</span>
+              <span class="ls-checklist-item-note">Choose your load-in day.</span>
+            </summary>
+            <div class="ls-collapsible-body ls-checklist-item-body"><p>Pick Friday afternoon or Saturday morning.</p></div>
+          </details>
+        </li>
+        <li>
+          <div class="ls-checklist-item">
+            <div class="ls-checklist-item-row">
+              <span class="ls-checklist-item-label">Booth assignment</span>
+              <span class="ls-chip ls-chip--done">Done</span>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </details>
+</div>
+```
+
+- Not collapsible: swap `<details>` / `<summary>` for `<article>` / `<div>` and leave out the caret (see **Static**).
+- A heading inside `<summary>` is valid HTML, but some screen readers announce the header only as a button and drop the heading level.
+
+<Canvas of={ChecklistStories.Static} />
+
+## Component CSS variables
+
+| Variable | Default |
+|---|---|
+| `--ls-checklist-bg` | `var(--ls-card)` |
+| `--ls-checklist-fg` | `var(--ls-card-foreground)` |
+| `--ls-checklist-border` | `var(--ls-border)` |
+| `--ls-checklist-open-border` | `color-mix(in oklab, var(--ls-primary) 35%, var(--ls-border))` |
+| `--ls-checklist-radius` | `var(--ls-radius-lg)` |
+| `--ls-checklist-pad-x` / `--ls-checklist-pad-y` | `1.15rem` / `1.05rem` |
+| `--ls-checklist-item-bg` | `color-mix(in oklab, var(--ls-muted) 45%, var(--ls-card))` |
+| `--ls-checklist-item-hover-bg` | `var(--ls-muted)` |
+| `--ls-checklist-item-border` | `var(--ls-border)` |
+| `--ls-checklist-item-radius` | `var(--ls-radius)` |
+| `--ls-checklist-item-pad-x` / `--ls-checklist-item-pad-y` | `0.65rem` / `0.55rem` |
+| `--ls-checklist-item-gap` | `0.4rem` (caret to label) |
+| `--ls-checklist-item-caret-box` | `0.8rem` (item caret slot; static items indent by slot + gap) |
+
+Caret color and the section caret size come from the [Collapsible](?path=/docs/experimental-collapsible--docs) variables.
+
+## Graduation checklist
+
+- Adopt in Portal's Sponsor and Vendor Hubs (replacing `.card-head` / `.fulfill-row` / `.card-caret`) before moving to `src/patterns/checklist/`, with Collapsible moving to `src/primitives/` at the same time or earlier.
+- Verify across EGLNY dark, Portal light, and LSS paper in `lsds shots`.

@@ -75,11 +75,11 @@ const COPY = {
 
 const staticRow = (label, mod, chip, note) => `
               <li>
-                <div class="ls-hub-item">
-                  <div class="ls-hub-item-row">
-                    <span class="ls-hub-item-label">${label}</span>
+                <div class="ls-checklist-item">
+                  <div class="ls-checklist-item-row">
+                    <span class="ls-checklist-item-label">${label}</span>
                     <span class="ls-chip ls-chip--${mod}">${chip}</span>
-                    ${note ? `<span class="ls-hub-item-note">${note}</span>` : ""}
+                    ${note ? `<span class="ls-checklist-item-note">${note}</span>` : ""}
                   </div>
                 </div>
               </li>`;
@@ -88,38 +88,38 @@ export const SponsorHubCard = {
   render: (_args, { globals }) => {
     const t = COPY[globals.locale] || COPY.en;
     return `
-      <div class="ls-hub-cards" style="max-width:42rem">
-        <details class="ls-hub-card" open>
-          <summary class="ls-hub-card-head">
-            <h2 class="ls-hub-card-title">${t.hubTitle}</h2>
-            <span class="ls-hub-card-chips">
+      <div class="ls-checklist" style="max-width:42rem">
+        <details class="ls-collapsible ls-checklist-section" open>
+          <summary class="ls-collapsible-summary ls-checklist-head">
+            <h2 class="ls-checklist-title">${t.hubTitle}</h2>
+            <span class="ls-checklist-chips">
               <span class="ls-chip ls-chip--needs-you">${t.needs}</span>
-              <span class="ls-hub-card-caret" aria-hidden="true"></span>
+              <span class="ls-collapsible-caret" aria-hidden="true"></span>
             </span>
-            <span class="ls-hub-card-summary">${t.hubLead}</span>
+            <span class="ls-checklist-summary">${t.hubLead}</span>
           </summary>
-          <div class="ls-hub-card-body">
-            <ul class="ls-hub-list">
+          <div class="ls-collapsible-body ls-checklist-body">
+            <ul class="ls-checklist-items">
               <li>
-                <details class="ls-hub-item" open>
-                  <summary class="ls-hub-item-row">
-                    <span class="ls-hub-item-caret" aria-hidden="true"></span>
-                    <span class="ls-hub-item-label">${t.row1}</span>
+                <details class="ls-collapsible ls-collapsible--caret-start ls-checklist-item" open>
+                  <summary class="ls-collapsible-summary ls-checklist-item-row">
+                    <span class="ls-collapsible-caret" aria-hidden="true"></span>
+                    <span class="ls-checklist-item-label">${t.row1}</span>
                     <span class="ls-chip ls-chip--needs-you">${t.needs}</span>
-                    <span class="ls-hub-item-note">${t.row1Note}</span>
+                    <span class="ls-checklist-item-note">${t.row1Note}</span>
                   </summary>
-                  <div class="ls-hub-item-body"><p>${t.row1Body}</p></div>
+                  <div class="ls-collapsible-body ls-checklist-item-body"><p>${t.row1Body}</p></div>
                 </details>
               </li>
               <li>
-                <details class="ls-hub-item">
-                  <summary class="ls-hub-item-row">
-                    <span class="ls-hub-item-caret" aria-hidden="true"></span>
-                    <span class="ls-hub-item-label">${t.row2}</span>
+                <details class="ls-collapsible ls-collapsible--caret-start ls-checklist-item">
+                  <summary class="ls-collapsible-summary ls-checklist-item-row">
+                    <span class="ls-collapsible-caret" aria-hidden="true"></span>
+                    <span class="ls-checklist-item-label">${t.row2}</span>
                     <span class="ls-chip ls-chip--staff">${t.staff}</span>
-                    <span class="ls-hub-item-note">${t.row2Note}</span>
+                    <span class="ls-checklist-item-note">${t.row2Note}</span>
                   </summary>
-                  <div class="ls-hub-item-body">
+                  <div class="ls-collapsible-body ls-checklist-item-body">
                     <p>${t.row2Body}</p>
                     <ul>${t.row2List.map((x) => `<li>${x}</li>`).join("")}</ul>
                   </div>
@@ -127,13 +127,13 @@ export const SponsorHubCard = {
               </li>
               ${staticRow(t.row3, "done", t.done, t.row3Note)}
               <li>
-                <details class="ls-hub-item">
-                  <summary class="ls-hub-item-row">
-                    <span class="ls-hub-item-caret" aria-hidden="true"></span>
-                    <span class="ls-hub-item-label">${t.row4}</span>
+                <details class="ls-collapsible ls-collapsible--caret-start ls-checklist-item">
+                  <summary class="ls-collapsible-summary ls-checklist-item-row">
+                    <span class="ls-collapsible-caret" aria-hidden="true"></span>
+                    <span class="ls-checklist-item-label">${t.row4}</span>
                     <span class="ls-chip ls-chip--pending">${t.pending}</span>
                   </summary>
-                  <div class="ls-hub-item-body"><p>${t.row4Body}</p></div>
+                  <div class="ls-collapsible-body ls-checklist-item-body"><p>${t.row4Body}</p></div>
                 </details>
               </li>
             </ul>
@@ -142,30 +142,30 @@ export const SponsorHubCard = {
             </div>
           </div>
         </details>
-        <details class="ls-hub-card">
-          <summary class="ls-hub-card-head">
-            <h2 class="ls-hub-card-title">${t.brandTitle}</h2>
-            <span class="ls-hub-card-chips">
+        <details class="ls-collapsible ls-checklist-section">
+          <summary class="ls-collapsible-summary ls-checklist-head">
+            <h2 class="ls-checklist-title">${t.brandTitle}</h2>
+            <span class="ls-checklist-chips">
               <span class="ls-chip ls-chip--done">${t.done}</span>
-              <span class="ls-hub-card-caret" aria-hidden="true"></span>
+              <span class="ls-collapsible-caret" aria-hidden="true"></span>
             </span>
-            <span class="ls-hub-card-summary">${t.brandSummary}</span>
+            <span class="ls-checklist-summary">${t.brandSummary}</span>
           </summary>
-          <div class="ls-hub-card-body">
-            <ul class="ls-hub-list">${staticRow(t.brandLogo, "done", t.done)}${staticRow(t.brandStage, "pending", t.pending)}</ul>
+          <div class="ls-collapsible-body ls-checklist-body">
+            <ul class="ls-checklist-items">${staticRow(t.brandLogo, "done", t.done)}${staticRow(t.brandStage, "pending", t.pending)}</ul>
           </div>
         </details>
-        <details class="ls-hub-card">
-          <summary class="ls-hub-card-head">
-            <h2 class="ls-hub-card-title">${t.payTitle}</h2>
-            <span class="ls-hub-card-chips">
+        <details class="ls-collapsible ls-checklist-section">
+          <summary class="ls-collapsible-summary ls-checklist-head">
+            <h2 class="ls-checklist-title">${t.payTitle}</h2>
+            <span class="ls-checklist-chips">
               <span class="ls-chip ls-chip--staff">${t.staff}</span>
-              <span class="ls-hub-card-caret" aria-hidden="true"></span>
+              <span class="ls-collapsible-caret" aria-hidden="true"></span>
             </span>
-            <span class="ls-hub-card-summary">${t.paySummary}</span>
+            <span class="ls-checklist-summary">${t.paySummary}</span>
           </summary>
-          <div class="ls-hub-card-body">
-            <ul class="ls-hub-list">${staticRow(t.payInvoice, "done", t.done)}${staticRow(t.paySent, "staff", t.staff)}</ul>
+          <div class="ls-collapsible-body ls-checklist-body">
+            <ul class="ls-checklist-items">${staticRow(t.payInvoice, "done", t.done)}${staticRow(t.paySent, "staff", t.staff)}</ul>
           </div>
         </details>
       </div>
