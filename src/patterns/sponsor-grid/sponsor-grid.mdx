@@ -5,7 +5,7 @@ import * as SponsorStories from "./sponsor-grid.stories.js";
 
 # Sponsor Grid (`.ls-sponsor-grid`, `.ls-sponsor-card`)
 
-Fixed `3 / 2` aspect-ratio logo cards with scale-based inset (`--ls-sponsor-logo-scale: 0.8`) so tall and wide marks never clip. Use `.ls-sponsor-grid--center` for incomplete homepage rows; default grid stays left-aligned for full sponsorship pages.
+Fixed `3 / 2` aspect-ratio logo cards with enforced inset padding (`--ls-sponsor-pad: 0.75rem`) so logos never run to the card edge, even when adopting sites define an unlayered `img { max-width: 100%; height: auto }` reset. When a raster logo already carries a solid background color (such as dark or tinted plates), set `--ls-sponsor-card-bg` on the card to match it so the inset padding blends seamlessly; add `.ls-sponsor-card--bleed` only for intentional edge-to-edge plates. Use `.ls-sponsor-grid--center` for incomplete homepage rows; default grid stays left-aligned for full sponsorship pages.
 
 <Canvas of={SponsorStories.Grid} />
 
@@ -27,9 +27,10 @@ Fixed `3 / 2` aspect-ratio logo cards with scale-based inset (`--ls-sponsor-logo
 | Variable | Default |
 |---|---|
 | `--ls-sponsor-aspect` | `3 / 2` |
-| `--ls-sponsor-logo-scale` | `0.8` |
+| `--ls-sponsor-pad` | `0.75rem` (enforced inset on cards and `<img>`) |
 | `--ls-sponsor-min` | `8.5rem` (`10rem` at `>= 640px`) |
-| `--ls-sponsor-card-bg` | `var(--ls-sponsor-bg)` |
+| `--ls-sponsor-card-bg` | `var(--ls-sponsor-bg)` (override to match a raster logo's own background) |
+| `--ls-sponsor-card-pad` | `var(--ls-sponsor-pad)` (`0` on `.ls-sponsor-card--bleed`) |
 | `--ls-sponsor-card-fg` | `var(--ls-sponsor-fg)` |
 | `--ls-sponsor-card-border` | `var(--ls-sponsor-border)` |
 | `--ls-sponsor-card-leading` | `var(--ls-line-height-ui)` (`1.25`) — text-only cards are wordmark stand-ins, not prose |

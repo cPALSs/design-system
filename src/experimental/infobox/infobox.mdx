@@ -1,0 +1,36 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as InfoboxStories from "./infobox.stories.js";
+
+<Meta of={InfoboxStories} />
+
+# Infobox (`.ls-infobox`)
+
+Calm callout and notice primitive for editorial notes, deadlines, status updates, and form warnings. Uses semantic `--ls-*` status tokens so every theme and color scheme stays legible without hardcoded colors.
+
+<Canvas of={InfoboxStories.Tones} />
+
+## Compact (no title or icon)
+
+<Canvas of={InfoboxStories.Compact} />
+
+## HTML to copy
+
+```html
+<aside class="ls-infobox ls-infobox--info">
+  <span class="ls-infobox-icon ls-icon ls-icon--info" aria-hidden="true"></span>
+  <div class="ls-infobox-body">
+    <p class="ls-infobox-title">Applications open</p>
+    <p>Food and artisan vendor applications close December 15.</p>
+  </div>
+</aside>
+```
+
+## Tones & accessibility
+
+| Class | Use | Live region |
+|---|---|---|
+| `.ls-infobox` | General editorial note or tip | None (`<aside>` or `<div>`) |
+| `.ls-infobox--info` | Schedule, deadline, or process context | Optional `role="status"` |
+| `.ls-infobox--success` | Completed step or confirmation | `role="status"` |
+| `.ls-infobox--warning` | Upcoming deadline or caveat | `role="status"` |
+| `.ls-infobox--destructive` | Blocking requirement or error | `role="alert"` |

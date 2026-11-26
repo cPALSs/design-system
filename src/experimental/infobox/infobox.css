@@ -1,0 +1,88 @@
+/* EXPERIMENTAL: infobox — calm callout/notice box with semantic tones */
+
+@layer lsds.experimental {
+  .ls-infobox {
+    --ls-infobox-bg: var(--ls-surface-raised);
+    --ls-infobox-fg: var(--ls-foreground);
+    --ls-infobox-border: var(--ls-border);
+    --ls-infobox-accent: var(--ls-muted-foreground);
+    --ls-infobox-radius: var(--ls-radius);
+    --ls-infobox-pad-y: 0.85rem;
+    --ls-infobox-pad-x: 1rem;
+
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: var(--ls-infobox-pad-y) var(--ls-infobox-pad-x);
+    background: var(--ls-infobox-bg);
+    color: var(--ls-infobox-fg);
+    border: 1px solid var(--ls-infobox-border);
+    border-inline-start: 3px solid var(--ls-infobox-accent);
+    border-radius: var(--ls-infobox-radius);
+    font-size: var(--ls-text-sm);
+    line-height: var(--ls-line-height-body);
+  }
+
+  .ls-infobox-icon {
+    flex: none;
+    margin-top: 0.15em;
+    color: var(--ls-infobox-accent);
+  }
+
+  .ls-infobox-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ls-infobox-title {
+    margin: 0 0 0.2rem;
+    font-weight: 700;
+    font-size: var(--ls-text-base);
+    line-height: var(--ls-line-height-ui);
+    color: inherit;
+  }
+
+  .ls-infobox-body > :where(p, ul, ol) {
+    margin: 0;
+  }
+
+  .ls-infobox-body > :where(p + p, ul + p, p + ul) {
+    margin-top: 0.45rem;
+  }
+
+  .ls-infobox-body :where(a) {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  /* Semantic tones */
+  .ls-infobox--info {
+    --ls-infobox-bg: var(--ls-info-soft);
+    --ls-infobox-fg: var(--ls-info-foreground);
+    --ls-infobox-border: color-mix(in srgb, var(--ls-info) 28%, transparent);
+    --ls-infobox-accent: var(--ls-info);
+  }
+
+  .ls-infobox--success {
+    --ls-infobox-bg: var(--ls-success-soft);
+    --ls-infobox-fg: var(--ls-success-foreground);
+    --ls-infobox-border: color-mix(in srgb, var(--ls-success) 28%, transparent);
+    --ls-infobox-accent: var(--ls-success);
+  }
+
+  .ls-infobox--warning {
+    --ls-infobox-bg: var(--ls-warning-soft);
+    --ls-infobox-fg: var(--ls-warning-foreground);
+    --ls-infobox-border: color-mix(in srgb, var(--ls-warning) 34%, transparent);
+    --ls-infobox-accent: var(--ls-warning);
+  }
+
+  .ls-infobox--destructive {
+    --ls-infobox-bg: var(--ls-destructive-soft);
+    --ls-infobox-fg: var(--ls-destructive-foreground);
+    --ls-infobox-border: color-mix(in srgb, var(--ls-destructive) 30%, transparent);
+    --ls-infobox-accent: var(--ls-destructive);
+  }
+}

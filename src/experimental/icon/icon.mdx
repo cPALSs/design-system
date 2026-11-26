@@ -1,0 +1,39 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as IconStories from "./icon.stories.js";
+
+<Meta of={IconStories} />
+
+# Icon (`.ls-icon`)
+
+Shared CSS-mask iconography for social links (Instagram, Facebook, YouTube, TikTok, link), theme toggles (sun, moon), navigation/UI controls, event metadata, and infobox/status accents. Every icon inherits `currentColor` automatically across themes and color schemes, with zero JavaScript or inline SVG duplication.
+
+<Canvas of={IconStories.Gallery} />
+
+## In controls
+
+<Canvas of={IconStories.InControls} />
+
+## HTML to copy
+
+```html
+<!-- Decorative icon next to text -->
+<a class="ls-btn ls-btn--secondary" href="https://instagram.com/...">
+  <span class="ls-icon ls-icon--instagram" aria-hidden="true"></span>
+  Instagram
+</a>
+
+<!-- Icon-only button: always label the button -->
+<button type="button" class="ls-btn ls-btn--tertiary ls-btn--icon" aria-label="Color theme: Dark">
+  <span class="ls-icon ls-icon--moon" aria-hidden="true"></span>
+</button>
+```
+
+## Size modifiers & variables
+
+| Class / Variable | Default |
+|---|---|
+| `--ls-icon-size` | `1.15em` |
+| `--ls-icon-color` | `currentColor` |
+| `.ls-icon--sm` | `0.95rem` |
+| `.ls-icon--md` | `1.2rem` |
+| `.ls-icon--lg` | `1.5rem` |

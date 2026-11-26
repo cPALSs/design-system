@@ -55,6 +55,7 @@
     /* Sponsor card geometry (shared across festival/program grids) */
     --ls-sponsor-aspect: 3 / 2;
     --ls-sponsor-logo-scale: 0.8;
+    --ls-sponsor-pad: 0.75rem;
     --ls-sponsor-min: 8.5rem;
   }
 

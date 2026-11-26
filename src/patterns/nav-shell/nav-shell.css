@@ -183,6 +183,7 @@
   .ls-nav-submenu {
     display: flex;
     flex-direction: column;
+    gap: 1px;
     padding-left: 0.1rem;
   }
 
