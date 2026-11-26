@@ -91,10 +91,13 @@ function navMarkup(t, open = false) {
 }
 
 export const Default = {
+  name: "Desktop",
   render: (_args, { globals }) => navMarkup(COPY[globals.locale] || COPY.en, false),
+  globals: { viewport: { value: "desktop1280", isRotated: false } },
 };
 
 export const MobileDrawerOpen = {
   render: (_args, { globals }) =>
     `<div style="min-height:420px">${navMarkup(COPY[globals.locale] || COPY.en, true)}</div>`,
+  globals: { viewport: { value: "mobile375", isRotated: false } },
 };

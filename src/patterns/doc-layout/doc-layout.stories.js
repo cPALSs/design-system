@@ -22,8 +22,7 @@ const COPY = {
   },
 };
 
-export const WithStickyToc = {
-  render: (_args, { globals }) => {
+const render = (_args, { globals }) => {
     const t = COPY[globals.locale] || COPY.en;
     return `
       <div class="ls-doc-layout">
@@ -54,5 +53,16 @@ export const WithStickyToc = {
         </div>
       </div>
     `;
-  },
+};
+
+export const WithStickyToc = {
+  name: "Desktop (sticky TOC)",
+  render,
+  globals: { viewport: { value: "desktop1280", isRotated: false } },
+};
+
+export const Mobile = {
+  name: "Mobile (TOC hidden)",
+  render,
+  globals: { viewport: { value: "mobile375", isRotated: false } },
 };
