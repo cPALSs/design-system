@@ -17,6 +17,7 @@
 @import "./patterns/sponsor-grid/sponsor-grid.css";
 @import "./patterns/lang-switch/lang-switch.css";
 @import "./patterns/timeline/timeline.css";
+@import "./patterns/site-footer/site-footer.css";
 
 @import "./experimental/sheet/sheet.css";
 @import "./experimental/toc-drawer/toc-drawer.css";

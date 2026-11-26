@@ -1,0 +1,49 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as FooterStories from "./site-footer.stories.js";
+
+<Meta of={FooterStories} />
+
+# Site Footer (`.ls-footer`)
+
+Dense multi-column sitemap footer for festival and coalition sites (extracted from EGLNY and Toy Drive).
+
+- **Desktop / tablet (`>= 880px`):** centered columns (`.ls-footer-col`) with a bold parent link (`.ls-footer-parent`) and stacked sublinks (`.ls-footer-sublinks`).
+- **Mobile (`< 880px`):** left-aligned rows separated by hairline borders. `.ls-footer-sublinks` switches to `display: contents` so the parent header and its subpages wrap inline on the same flow line — keeping dense sitemaps compact instead of stretching vertically.
+- **Social + meta:** centered circular icon buttons (`.ls-footer-social` paired with `.ls-icon--*`) and compact event/host attribution lines (`.ls-footer-meta`, `.ls-footer-hosts`).
+
+## Dense sitemap
+
+<Canvas of={FooterStories.DenseSitemap} />
+
+## HTML to copy
+
+```html
+<footer class="ls-footer">
+  <nav class="ls-footer-nav" aria-label="Footer">
+    <div class="ls-footer-col">
+      <a class="ls-footer-parent" href="/festival/">Festival</a>
+      <div class="ls-footer-sublinks">
+        <a href="/attendees/">Attendees</a>
+        <a href="/food/">Food &amp; Menu</a>
+      </div>
+    </div>
+  </nav>
+  <div class="ls-footer-social" aria-label="Social links">
+    <a href="https://instagram.com/..." aria-label="Instagram">
+      <span class="ls-icon ls-icon--instagram" aria-hidden="true"></span>
+    </a>
+  </div>
+  <p class="ls-footer-meta">Event name · Dates · Venue</p>
+  <p class="ls-footer-meta ls-footer-hosts">Hosted by Community Partners Advocate of Little Saigon Sacramento (cPALSs).</p>
+</footer>
+```
+
+## Component CSS variables
+
+| Variable | Default |
+|---|---|
+| `--ls-footer-fg` | `var(--ls-muted-foreground)` |
+| `--ls-footer-link` | `var(--ls-foreground)` |
+| `--ls-footer-link-hover` | `var(--ls-brand-gold)` |
+| `--ls-footer-border` | `var(--ls-border)` |
+| `--ls-footer-gap-x` / `--ls-footer-gap-y` | `2.25rem` / `1.5rem` |
