@@ -2,21 +2,28 @@
 """Build the LSDS Vietnamese Metropolis webfonts (see src/fonts/FONTLOG.md).
 
 Takes the Vietnamese-complete Metropolis OTFs (outlines + VI glyphs, no GPOS),
-grafts the pair-kerning lookups from upstream Metropolis v11, renames the
-internal family to "LSDS Metropolis", and writes woff2 files under the same
-names src/fonts/metropolis.css expects.
+grafts the pair-kerning lookups from upstream Metropolis v11, extends that
+kerning to the Vietnamese (and other unkerned accented) letters with an
+outline-aware collision clamp, renames the internal family to
+"LSDS Metropolis", and writes woff2 files under the same names
+src/fonts/metropolis.css expects.
 
-Usage (needs fonttools + brotli):
+Usage (needs fonttools, brotli, uharfbuzz):
   python tools/fonts/metropolis-vi.py --vi-dir /tmp/metro-vi --ref-dir /tmp/metro-v11 --out-dir src/fonts
 """
 
 import argparse
 import copy
+import io
 import logging
+import math
 import unicodedata
 from pathlib import Path
 
+import uharfbuzz as hb
 from fontTools import subset
+from fontTools.otlLib.builder import buildPairPosGlyphsSubtable, buildValue
+from fontTools.pens.basePen import BasePen
 from fontTools.ttLib import TTFont
 
 logging.getLogger("fontTools").setLevel(logging.ERROR)
@@ -27,8 +34,14 @@ SAMPLE_PAIRS = [(a, b) for a in "TAVLYPFWrvy" for b in "oaeVTAY.,"]
 DESCRIPTION = (
     "Modified for the Little Saigon Sacramento Design System: Vietnamese glyphs from the "
     "Metropolis+ Viet hoa build (Catterio); kerning from upstream Metropolis v11 "
-    "(Chris Simpson, Unlicense)."
+    "(Chris Simpson, Unlicense), extended to Vietnamese letters with a collision clamp."
 )
+
+# Collision clamp (font units, 1000 upm): edge profiles in BAND-high slices; a pair's
+# marks must clear the neighbour by max(FLOOR, the base pair's tightest gap).
+BAND = 20
+FLOOR = 40
+BASE_OVERRIDES = {"Đ": "D", "đ": "d"}
 
 
 def vietnamese_letters():
@@ -87,11 +100,7 @@ def find_ref(ref_dir, weight):
     raise SystemExit(f"Missing v11 reference for {weight} in {ref_dir}")
 
 
-def build(weight, vi_dir, ref_dir, out_dir):
-    new = TTFont(vi_dir / f"Metropolis-{weight}.otf")
-    old = TTFont(find_ref(ref_dir, weight))
-    ref = kern_pairs(old, SAMPLE_PAIRS)
-
+def graft_kerning(new, old):
     # Kern only: v11 mark/mkmk lookups need a GDEF MarkAttachClassDef the VI build lacks,
     # and VI text is precomposed. Glyphs absent from the VI build (Latvian commaaccents) are pruned.
     keep = set(old.getGlyphOrder()) & set(new.getGlyphOrder())
@@ -116,6 +125,206 @@ def build(weight, vi_dir, ref_dir, out_dir):
             for ps in st.PairSet:
                 ps.PairValueRecord.sort(key=lambda r: gid[r.SecondGlyph])
     new["GPOS"] = gpos
+
+
+def kerned_glyphs(font):
+    out = set()
+    for st in pairpos(font):
+        out |= set(st.Coverage.glyphs)
+        if st.Format == 1:
+            for ps in st.PairSet:
+                out |= {r.SecondGlyph for r in ps.PairValueRecord}
+        else:
+            out |= set(st.ClassDef1.classDefs) | set(st.ClassDef2.classDefs)
+    return out
+
+
+def kern_matrix(font, chars):
+    """Effective kerning for every ordered pair, as HarfBuzz (Chrome) shapes it."""
+    buf_font = copy.deepcopy(font)
+    buf_font.flavor = None
+    data = io.BytesIO()
+    buf_font.save(data)
+    hbfont = hb.Font(hb.Face(hb.Blob(data.getvalue())))
+
+    def advances(text, kern):
+        buf = hb.Buffer()
+        buf.add_str(text)
+        buf.guess_segment_properties()
+        hb.shape(hbfont, buf, {"kern": kern})
+        return [p.x_advance for p in buf.glyph_positions]
+
+    res = {}
+    for a in chars:
+        text = "".join(a + b for b in chars)
+        on, off = advances(text, True), advances(text, False)
+        assert len(on) == 2 * len(chars), f"unexpected shaping for {a!r}"
+        for i, b in enumerate(chars):
+            res[a, b] = on[2 * i] - off[2 * i]
+    return res
+
+
+class EdgePen(BasePen):
+    """Flattens an outline into line segments."""
+
+    def __init__(self, glyph_set):
+        super().__init__(glyph_set)
+        self.segments = []
+        self.start = self.current = None
+
+    def _moveTo(self, pt):
+        self.start = self.current = pt
+
+    def _lineTo(self, pt):
+        self.segments.append((self.current, pt))
+        self.current = pt
+
+    def _curveToOne(self, p1, p2, p3):
+        p0, prev = self.current, self.current
+        for i in range(1, 17):
+            t = i / 16
+            mt = 1 - t
+            pt = tuple(mt**3 * p0[k] + 3 * mt * mt * t * p1[k] + 3 * mt * t * t * p2[k] + t**3 * p3[k] for k in (0, 1))
+            self.segments.append((prev, pt))
+            prev = pt
+        self.current = p3
+
+    def _closePath(self):
+        if self.current != self.start:
+            self.segments.append((self.current, self.start))
+        self.current = None
+
+    def _endPath(self):
+        self.current = None
+
+
+def edge_profiles(font, glyph):
+    """Per band: right side bearing of the ink (dilated ±1 band) and left side bearing."""
+    pen = EdgePen(font.getGlyphSet())
+    font.getGlyphSet()[glyph].draw(pen)
+    extents = {}
+    for (x0, y0), (x1, y1) in pen.segments:
+        lo, hi = sorted((y0, y1))
+        for band in range(math.floor(lo / BAND), math.floor(hi / BAND) + 1):
+            if y0 == y1:
+                xs = (x0, x1)
+            else:
+                ta = (max(lo, band * BAND) - y0) / (y1 - y0)
+                tb = (min(hi, (band + 1) * BAND) - y0) / (y1 - y0)
+                xs = (x0 + (x1 - x0) * ta, x0 + (x1 - x0) * tb)
+            mn, mx = extents.get(band, (math.inf, -math.inf))
+            extents[band] = (min(mn, *xs), max(mx, *xs))
+    adv = font["hmtx"][glyph][0]
+    lsb = {b: e[0] for b, e in extents.items()}
+    rsb = {}
+    for b in extents:
+        near = [extents[n][1] for n in (b - 1, b, b + 1) if n in extents]
+        rsb[b] = adv - max(near)
+    return rsb, lsb
+
+
+def clamp(k0, left, right, base_left, base_right):
+    """Least-negative-change kern so the pair's differing bands clear max(FLOOR, base gap)."""
+    rsb, lsb = left[0], right[1]
+    brsb, blsb = base_left[0], base_right[1]
+    base_bands = brsb.keys() & blsb.keys()
+    base_gap = min((brsb[b] + blsb[b] for b in base_bands), default=math.inf) + k0
+    required = FLOOR if math.isinf(base_gap) else max(FLOOR, base_gap)
+    need = k0
+    for b in rsb.keys() & lsb.keys():
+        if b in base_bands and abs(rsb[b] - brsb[b]) <= 2 and abs(lsb[b] - blsb[b]) <= 2:
+            continue
+        need = max(need, required - (rsb[b] + lsb[b]))
+    if k0 >= 0 or need <= k0:
+        return k0
+    return min(0, math.ceil(need))
+
+
+def add_vi_kerning(font):
+    cmap = font.getBestCmap()
+    kerned = kerned_glyphs(font)
+    letters = {chr(cp): g for cp, g in cmap.items() if not unicodedata.category(chr(cp)).startswith(("M", "C", "Z"))}
+    orig = sorted(c for c, g in letters.items() if g in kerned)
+    base = {c: c for c in orig}
+    for c, g in sorted(letters.items()):
+        if not c.isalpha() or g in kerned:
+            continue
+        b = BASE_OVERRIDES.get(c, unicodedata.normalize("NFD", c)[0])
+        if b != c and b in base and b in orig:
+            base[c] = b
+    new = sorted(c for c in base if c not in orig)
+    chars = orig + new
+    lookup0, *other = [lk for lk in font["GPOS"].table.LookupList.Lookup if lk.LookupType == 2]
+    for lk in other:
+        for st in lk.SubTable:
+            assert not ({letters[c] for c in new} & set(st.Coverage.glyphs)), "VI glyph in a secondary lookup"
+
+    k_orig = kern_matrix(font, chars)
+    prof = {c: edge_profiles(font, letters[c]) for c in chars}
+    target, clamps = {}, []
+    for a in chars:
+        for b in chars:
+            if a in orig and b in orig:
+                continue
+            k0 = k_orig[base[a], base[b]]
+            k = clamp(k0, prof[a], prof[b], prof[base[a]], prof[base[b]]) if k0 else 0
+            target[a, b] = k
+            if k != k0:
+                clamps.append((a + b, k0, k))
+
+    # Join a letter to its base's classes only when its whole row/column kerns unchanged.
+    join_left = [c for c in new if all(target[c, b] == k_orig[base[c], base[b]] for b in chars)]
+    join_right = [c for c in new if all(target[a, c] == k_orig[base[a], base[c]] for a in chars)]
+    gid = font.getReverseGlyphMap()
+    for st in lookup0.SubTable:
+        if st.Format != 2:
+            continue
+        cov = set(st.Coverage.glyphs)
+        for c in join_left:
+            b = letters[base[c]]
+            if b in cov:
+                cov.add(letters[c])
+                if st.ClassDef1.classDefs.get(b):
+                    st.ClassDef1.classDefs[letters[c]] = st.ClassDef1.classDefs[b]
+        st.Coverage.glyphs = sorted(cov, key=gid.get)
+        for c in join_right:
+            if st.ClassDef2.classDefs.get(letters[base[c]]):
+                st.ClassDef2.classDefs[letters[c]] = st.ClassDef2.classDefs[letters[base[c]]]
+
+    # Everything the classes can't express becomes an explicit pair, ahead of the class subtables.
+    actual = kern_matrix(font, chars)
+    exceptions = {
+        (letters[a], letters[b]): (buildValue({"XAdvance": k}), None)
+        for (a, b), k in target.items()
+        if actual[a, b] != k
+    }
+    if exceptions:
+        lookup0.SubTable.insert(0, buildPairPosGlyphsSubtable(exceptions, gid, valueFormat1=4, valueFormat2=0))
+        lookup0.SubTableCount = len(lookup0.SubTable)
+
+    final = kern_matrix(font, chars)
+    latin_ok = all(final[a, b] == k_orig[a, b] for a in orig for b in orig)
+    vi_ok = all(final[p] == k for p, k in target.items())
+    return {
+        "latin_pairs": len(orig) ** 2,
+        "latin_ok": latin_ok,
+        "vi_ok": vi_ok,
+        "vi_letters": len(new),
+        "vi_pairs": sum(1 for k in target.values() if k),
+        "clamped": sorted(clamps, key=lambda c: c[2] - c[1], reverse=True),
+        "zeroed": sum(1 for c in clamps if c[2] == 0),
+        "join_left": len(join_left),
+        "join_right": len(join_right),
+        "exceptions": len(exceptions),
+    }
+
+
+def build(weight, vi_dir, ref_dir, out_dir):
+    new = TTFont(vi_dir / f"Metropolis-{weight}.otf")
+    old = TTFont(find_ref(ref_dir, weight))
+    ref = kern_pairs(old, SAMPLE_PAIRS)
+    graft_kerning(new, old)
+    stats = add_vi_kerning(new)
     if "DSIG" in new:
         del new["DSIG"]
 
@@ -142,15 +351,23 @@ def build(weight, vi_dir, ref_dir, out_dir):
     vi = vietnamese_letters()
     vi_missing = [ch for ch in vi if ord(ch) not in cmap]
     nonzero = sum(1 for v in ref.values() if v)
+    clamped = stats["clamped"]
     print(
         weight,
         "| coverage sorted:", sorted_ok,
         "| kern pairs match:", got == ref, f"({nonzero} nonzero of {len(ref)} sampled)",
-        "| e.g. To", ref["To"], got["To"], "AV", ref["AV"], got["AV"],
+        f"| Latin pairs unchanged: {stats['latin_ok']} ({stats['latin_pairs']})",
         f"| VI letters {len(vi) - len(vi_missing)}/{len(vi)}",
         f"missing {''.join(vi_missing)}" if vi_missing else "",
     )
-    return sorted_ok and got == ref and not vi_missing
+    print(
+        f"  VI kerning: {stats['vi_pairs']} pairs for {stats['vi_letters']} letters"
+        f" | clamped {len(clamped)} ({stats['zeroed']} to 0)"
+        f" | class joins L{stats['join_left']}/R{stats['join_right']}, {stats['exceptions']} explicit pairs"
+        f" | targets realised: {stats['vi_ok']}"
+    )
+    print("  largest clamps:", ", ".join(f"{p} {k0}→{k}" for p, k0, k in clamped[:10]))
+    return sorted_ok and got == ref and stats["latin_ok"] and stats["vi_ok"] and not vi_missing
 
 
 def main():

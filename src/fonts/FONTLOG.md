@@ -13,10 +13,10 @@ The six `Metropolis-*.woff2` files here are a **modified build** of Metropolis (
 
 - **Vietnamese coverage.** Upstream v11 lacks 44 of the 52 lowercase Vietnamese letters, so `ơ ư ạ ế ộ …` fell back to the system font mid-word. The Việt hóa build has all 134 Vietnamese letters (upper and lower case). Latin advance widths, glyph bounds, and vertical metrics are identical to v11.
 - **Kerning grafted from v11.** The Việt hóa build ships no GPOS. `tools/fonts/metropolis-vi.py` copies v11's pair-kerning lookups, re-sorted to the new glyph IDs. v11's mark/mkmk lookups are dropped (they depend on a GDEF mark-attachment class table the Việt hóa build lacks, and VI text is precomposed). 8 Latvian comma-accent glyphs that the Việt hóa build doesn't contain are pruned from the kerning.
-- **Tone-marked letters are unkerned** (they have no v11 pairs). This is a deliberate, safe default: kerning `Tố` like `To` would push tone marks into the `T` / `V` / `Y` overhang.
+- **Vietnamese letters kerned with a collision clamp.** 70 letters had no v11 pairs although their base letter does (`ố ơ ệ ỵ Đ …`, plus `Ģ Ķ Ő Ŗ`). Each pair starts from the v11 value of its base pair (NFD base; `Đ`→`D`), then the clamp reads the real outlines in 20-unit horizontal bands (tone marks and dot-below included, ±1 band of diagonal tolerance). Wherever the letter's outline differs from its base, it must clear the neighbour by at least max(40 units, the base pair's tightest gap); otherwise the kern is reduced toward 0, never past it. Horn letters use their own right edge (`ơY` ends up at 0). About 2,000 pairs per weight, roughly 480 of them clamped. Letters whose row and column survive unchanged join their base's kerning classes; the rest are explicit pairs in a subtable placed ahead of the class subtables. `Ư ư` and the `E`-based letters stay unkerned because v11 doesn't kern `U`, `u`, or `E`; `T`, `F`, `P`, and quotes have no vowel kerning in v11 either, so `Tố`, `Fư`, `“Ố` stay at default spacing.
 - **Renamed** internal family to `LSDS Metropolis` (PostScript `LSDSMetropolis-*`) and set a description string, since this is a modified build. DSIG dropped.
 
-Verified at build time: coverage tables sorted, 99 sampled Latin pairs kern identically to v11 in all six weights, 134/134 Vietnamese letters present.
+Verified at build time, all six weights: coverage tables sorted; every Latin pair (all 10,609 among kerned characters, shaped with HarfBuzz) kerns identically to v11, as do 99 sampled pairs read from the tables; every Vietnamese pair shapes to its clamped target; 134/134 Vietnamese letters present.
 
 ## Licensing
 
@@ -25,7 +25,7 @@ Verified at build time: coverage tables sorted, 99 sampled Latin pairs kern iden
 
 ## Rebuild
 
-Needs Python 3 with `fonttools` and `brotli` (`python3 -m venv /tmp/ftenv && /tmp/ftenv/bin/pip install fonttools brotli`).
+Needs Python 3 with `fonttools`, `brotli`, and `uharfbuzz` (`python3 -m venv /tmp/ftenv && /tmp/ftenv/bin/pip install fonttools brotli uharfbuzz`).
 
 ```bash
 unzip ~/cPALSs/Inbox/Metropolis.zip -d /tmp/metro-vi
@@ -36,4 +36,4 @@ done
 /tmp/ftenv/bin/python tools/fonts/metropolis-vi.py --vi-dir /tmp/metro-vi --ref-dir /tmp/metro-v11 --out-dir src/fonts
 ```
 
-The script exits non-zero if any weight fails the kerning, coverage-order, or Vietnamese-coverage checks. Output is byte-identical apart from the `head` timestamp.
+The script prints the kerning stats and largest clamps per weight, and exits non-zero if any weight fails the Latin-parity, Vietnamese-target, coverage-order, or Vietnamese-coverage checks. Output is byte-identical apart from the `head` timestamp. `.shots/metropolis-vi-kern.mjs` renders a kern / no-kern specimen from the Storybook build.

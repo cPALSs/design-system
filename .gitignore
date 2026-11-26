@@ -4,3 +4,4 @@ storybook-static/
 .shots/
 .DS_Store
 *.log
+__pycache__/
