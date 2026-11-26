@@ -74,9 +74,9 @@
     --ls-sponsor-dark-fg: #fffaf1;
     --ls-sponsor-dark-border: rgba(255, 250, 241, 0.22);
 
+    /* LSS keeps its own type identity (the other themes share base.css typography) */
     --ls-font-body: "Inter", "Helvetica Neue", system-ui, sans-serif;
     --ls-font-display: "Inter", "Helvetica Neue", system-ui, sans-serif;
     --ls-font-display-scale: 1;
-    --ls-radius: 10px;
   }
 }

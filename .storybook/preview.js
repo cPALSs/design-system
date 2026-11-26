@@ -1,5 +1,6 @@
 import { withThemeByDataAttribute } from "@storybook/addon-themes";
 import "../src/lsds.css";
+import "../src/fonts/metropolis.css";
 import "../src/themes/eglny.css";
 import "../src/themes/portal.css";
 import "../src/themes/lss.css";

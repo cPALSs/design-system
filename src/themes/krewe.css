@@ -62,11 +62,5 @@
     --ls-sponsor-border: rgba(244, 239, 228, 0.18);
     --ls-sponsor-dark-fg: #f4efe4;
     --ls-sponsor-dark-border: rgba(244, 239, 228, 0.24);
-
-    --ls-font-body: "Be Vietnam Pro", "Helvetica Neue", system-ui, sans-serif;
-    --ls-font-display: "Fraunces", Georgia, serif;
-    --ls-font-display-scale: 1;
-    --ls-line-height-body: 1.65;
-    --ls-radius: 10px;
   }
 }

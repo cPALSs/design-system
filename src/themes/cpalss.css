@@ -1,7 +1,9 @@
-/* cPALSs theme — cpalss.com (warm paper + coalition maroon + cream) */
+/* cPALSs theme — cpalss.com and portal.cpalss.com (warm paper + maroon + cream).
+   Portal shares this palette; themes/portal.css imports this file. */
 
 @layer lsds.tokens {
-  [data-ls-theme="cpalss"] {
+  [data-ls-theme="cpalss"],
+  [data-ls-theme="portal"] {
     color-scheme: light;
 
     --ls-background: #fbf8f1;
@@ -62,11 +64,5 @@
     --ls-sponsor-border: rgba(43, 29, 26, 0.12);
     --ls-sponsor-dark-fg: #fbf8f1;
     --ls-sponsor-dark-border: rgba(251, 248, 241, 0.22);
-
-    --ls-font-body: "Be Vietnam Pro", "Helvetica Neue", system-ui, sans-serif;
-    --ls-font-display: "Be Vietnam Pro", "Helvetica Neue", system-ui, sans-serif;
-    --ls-font-display-scale: 1;
-    --ls-line-height-body: 1.65;
-    --ls-radius: 10px;
   }
 }

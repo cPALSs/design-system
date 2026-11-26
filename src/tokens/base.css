@@ -31,10 +31,11 @@
     --ls-toc-width: 200px;
     --ls-toc-gap: 2.5rem;
 
-    /* Typography defaults */
-    --ls-font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+    /* Shared typography (eglny, portal, krewe, cpalss); themes override only for a
+       separate type identity (lss). Metropolis loads from fonts/metropolis.css. */
+    --ls-font-body: "Metropolis", system-ui, -apple-system, "Segoe UI", sans-serif;
     --ls-font-display: var(--ls-font-body);
-    --ls-font-display-scale: 1;
+    --ls-font-display-scale: 1.1;
     --ls-line-height-body: 1.55;
     --ls-line-height-heading: 1.15;
     --ls-line-height-ui: 1.25;
