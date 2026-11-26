@@ -6,10 +6,11 @@
  *   <button data-ls-lightbox data-ls-lightbox-src="flyer.jpg" data-ls-lightbox-alt="Flier">…</button>
  *   <button data-ls-lightbox data-ls-lightbox-video="clip.mp4">…</button>
  *   <button data-ls-lightbox data-ls-lightbox-youtube="VIDEO_ID">…</button>
+ * Captions accept plain text (data-ls-lightbox-caption) or trusted HTML (data-ls-lightbox-caption-html).
  * Triggers sharing `data-ls-lightbox-group="name"` form one gallery (prev/next).
  *
  * Programmatic (SPA / custom UI): `openLightbox(items, index, { trigger, renderChrome })`.
- * Items: { src, alt, caption, video, poster, youtube }.
+ * Items: { src, alt, caption, captionHtml, video, poster, youtube } (youtube = ID or URL; captionHtml = trusted HTML).
  */
 
 const DIALOG_ID = "ls-lightbox";
@@ -28,6 +29,13 @@ const ICON_PREV =
   '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg>';
 const ICON_NEXT =
   '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg>';
+
+function youtubeId(value) {
+  const v = String(value || "").trim();
+  if (/^[\w-]{11}$/.test(v)) return v;
+  const m = v.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/)([\w-]{11})/);
+  return m ? m[1] : "";
+}
 
 function labelsFor() {
   const lang = (document.documentElement.lang || "en").slice(0, 2).toLowerCase();
@@ -126,7 +134,8 @@ function render(parts) {
   stopMedia(parts);
 
   const isVideo = Boolean(item.video);
-  const isYoutube = !isVideo && Boolean(item.youtube);
+  const ytId = youtubeId(item.youtube);
+  const isYoutube = !isVideo && Boolean(ytId);
   const isImage = !isVideo && !isYoutube;
 
   parts.img.hidden = !isImage;
@@ -146,15 +155,19 @@ function render(parts) {
   parts.youtube.hidden = !isYoutube;
   if (isYoutube) {
     parts.youtube.title = item.alt || item.caption || "Video";
-    parts.youtube.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(item.youtube)}?rel=0&autoplay=1`;
+    parts.youtube.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytId)}?rel=0&autoplay=1`;
   }
 
   const multi = items.length > 1;
   parts.prev.hidden = !multi;
   parts.next.hidden = !multi;
 
-  parts.caption.textContent = item.caption || "";
-  parts.caption.hidden = !item.caption;
+  if (item.captionHtml) {
+    parts.caption.innerHTML = item.captionHtml; // trusted site content only
+  } else {
+    parts.caption.textContent = item.caption || "";
+  }
+  parts.caption.hidden = !(item.captionHtml || item.caption);
   parts.counter.textContent = multi ? `${index + 1} / ${items.length}` : "";
   parts.counter.hidden = !multi;
 
@@ -185,7 +198,7 @@ function onClose(parts) {
 
 /** Open the viewer on `items[index]`. */
 export function openLightbox(items, index = 0, options = {}) {
-  const list = (Array.isArray(items) ? items : [items]).filter((i) => i && (i.src || i.video || i.youtube));
+  const list = (Array.isArray(items) ? items : [items]).filter((i) => i && (i.src || i.video || youtubeId(i.youtube)));
   if (!list.length) return;
   const labels = options.labels || labelsFor();
   const parts = ensure(labels);
@@ -221,6 +234,7 @@ function itemFromTrigger(trigger) {
     poster: ds.lsLightboxPoster || "",
     alt: ds.lsLightboxAlt || img?.getAttribute("alt") || "",
     caption: ds.lsLightboxCaption || "",
+    captionHtml: ds.lsLightboxCaptionHtml || "",
   };
 }
 
