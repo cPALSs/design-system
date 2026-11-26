@@ -1,0 +1,82 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as TableStories from "./data-table.stories.js";
+
+<Meta of={TableStories} />
+
+# Data Table (`.ls-table`) — Experimental
+
+Styles for real `<table>` markup. When to use a table, and how to write and align one, is in [Guidelines / Data Tables](?path=/docs/guidelines-data-tables--docs); this page is the class reference.
+
+<Canvas of={TableStories.AdminList} />
+
+## Classes
+
+| Class | On | Does |
+|---|---|---|
+| `.ls-table` | `<table>` | Row rules only, outer cells flush with the container edge (fits inside `.ls-card`), no rule under the last row |
+| `.ls-table--grid` | `<table>` | Reference / document grid: every cell boxed, shaded header, padded edges, top-aligned cells |
+| `.ls-table--compact` | `<table>` | Tighter cell padding for long staff lists |
+| `.ls-table--hover` | `<table>` | Row highlight on hover. Only when the row has an action |
+| `.ls-table--sticky` | `<table>` | Header row sticks to the top of its scroll container (pair with `.ls-table-wrap--scroll`) |
+| `.ls-table--stack` | `<table>` | Below `640px`, each row becomes a labeled block; needs `data-label` on cells |
+| `.ls-table-wrap` | wrapper `<div>` | Sideways scroll when the table is wider than its container |
+| `.ls-table-wrap--scroll` | wrapper `<div>` | Also scrolls vertically, capped at `--ls-table-max-h` (`70vh`) |
+| `.ls-table-num` | `<th>` / `<td>` | Right-aligned, tabular (equal-width) digits, no wrap |
+| `.ls-table-nowrap` | `<th>` / `<td>` | Keep short codes, dates, and times on one line |
+| `.ls-table-actions` | `<th>` / `<td>` | Shrinks to its buttons, right-aligned |
+| `.ls-table-sub` | `<span>` in a cell | Secondary line under the main value (type, email, timestamp) |
+| `.ls-table-empty` | `<td colspan>` | Centered empty-state message |
+| `.ls-table-sort` | `<button>` in a `<th>` | Sort control; the `<th>` carries `aria-sort` and the icon follows it |
+
+## HTML to copy
+
+```html
+<div class="ls-table-wrap">
+  <table class="ls-table ls-table--hover ls-table--stack">
+    <caption class="ls-sr-only">Food vendors, sorted by booth</caption>
+    <thead>
+      <tr>
+        <th scope="col"><button type="button" class="ls-table-sort">Vendor</button></th>
+        <th scope="col" aria-sort="ascending"><button type="button" class="ls-table-sort">Booth</button></th>
+        <th scope="col" class="ls-table-num"><button type="button" class="ls-table-sort">Balance due</button></th>
+        <th scope="col">Status</th>
+        <th scope="col" class="ls-table-actions"><span class="ls-sr-only">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td data-label="Vendor">Sample Bánh Mì Co.<span class="ls-table-sub">Food · cooks</span></td>
+        <td data-label="Booth" class="ls-table-nowrap">B-04</td>
+        <td data-label="Balance due" class="ls-table-num">$125.00</td>
+        <td data-label="Status"><span class="ls-chip ls-chip--needs-you">Needs you</span></td>
+        <td class="ls-table-actions"><a class="ls-btn ls-btn--pill ls-btn--sm ls-btn--secondary" href="…">Open</a></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+```
+
+- Sorting is the app's job (Portal sorts in React). The design system styles the states: no `aria-sort` shows a faint two-way icon; `ascending` / `descending` shows a solid arrow. Set `aria-sort` on one `<th>` at a time.
+- In `.ls-table--stack`, the first cell becomes the row's title (no label) and `.ls-table-actions` drops to a button row. Keep each `data-label` identical to its header text, in the same language.
+- If `.ls-table-wrap` can scroll, give it `tabindex="0"`, `role="region"`, and an `aria-label` so keyboard users can scroll it (see **Mobile: sideways scroll**).
+
+<Canvas of={TableStories.ReferenceGrid} />
+
+## Component CSS variables
+
+| Variable | Default |
+|---|---|
+| `--ls-table-fg` | `var(--ls-foreground)` |
+| `--ls-table-head-fg` | `var(--ls-muted-foreground)` (grid: `var(--ls-table-fg)`) |
+| `--ls-table-head-bg` | `transparent` (grid: `color-mix(in oklab, var(--ls-muted) 70%, var(--ls-card))`) |
+| `--ls-table-rule` | `var(--ls-border)` |
+| `--ls-table-row-hover` | `color-mix(in oklab, var(--ls-muted) 60%, transparent)` |
+| `--ls-table-sticky-bg` | `var(--ls-card)` (set to the page background when the table isn't in a card) |
+| `--ls-table-pad-y` / `--ls-table-pad-x` | `0.6rem` / `0.75rem` (compact `0.35rem` / `0.5rem`; grid `0.55rem` / `0.7rem`) |
+| `--ls-table-font-size` | `var(--ls-text-sm)` |
+| `--ls-table-max-h` | `70vh` (on `.ls-table-wrap--scroll`) |
+
+## Graduation checklist
+
+- Replace Portal `.flush-table` / `.md-table` and EGLNY `.site-doc-table` with `.ls-table` / `.ls-table--grid` in at least one screen each, then move to `src/primitives/data-table.css`.
+- Verify `.ls-table--stack` with screen readers on iOS Safari (changing `display` on table parts has dropped table semantics in older releases).

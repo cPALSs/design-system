@@ -1,0 +1,96 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as TableStories from "../src/experimental/data-table/data-table.stories.js";
+
+<Meta title="Guidelines/Data Tables" />
+
+# Data Tables
+
+A data table is for comparing many records that share the same fields: people read **down** a column to scan, and **across** a row to see one record. Markup and classes are in [Experimental / Data Table](?path=/docs/experimental-data-table--docs). Switch **Theme**, **Scheme**, and **Language** in the toolbar to check every combination.
+
+## When to use a table
+
+| Content | Use |
+|---|---|
+| Many records, same fields (vendor roster, payments, volunteer sign-ups) | Admin list (`.ls-table`) |
+| A schedule or comparison people read across (shifts, sponsor tiers, fees) | Reference grid (`.ls-table--grid`) |
+| Steps someone works through, each with a status | [Digital Checklist](?path=/docs/experimental-digital-checklist--docs) |
+| One record's details | Card or definition list, not a one-row table |
+| Fewer than about three records, or one long text field per record | Cards or a list |
+| Sponsor logos | [Sponsor Grid](?path=/docs/patterns-sponsor-grid--docs) |
+| Page layout | Never a table |
+
+## Two kinds of table
+
+**Admin list** is the default for staff and partner screens. It has row rules only and flush outer edges, so it sits cleanly inside a card. It has a status column and one action at the end of each row.
+
+<Canvas of={TableStories.AdminList} />
+
+**Reference grid** is for public documents and schedules: every cell is boxed, the header is shaded, and the caption is visible. Use a row header (`<th scope="row">`) for the first column when people read across.
+
+<Canvas of={TableStories.ReferenceGrid} />
+
+## Columns
+
+- **Order:** the identifying column first (name, shift), then the fields people sort or filter by, then status, then the action.
+- **Keep it to the decision at hand.** Aim for five data columns or fewer on staff tables and four or fewer on public pages. Push secondary facts into a `.ls-table-sub` line under the name (type, email, last updated) or onto the record's own page.
+- **One idea per column.** Put units in the header ("Balance due", "Size (ft)") instead of repeating them in every cell.
+
+## Alignment
+
+- Text, dates, codes, and status chips align **left**.
+- Numbers people compare or add up (money, counts, quantities) align **right** with `.ls-table-num`, which also switches to equal-width digits so place values line up. The header aligns with its column.
+- Don't center columns. Centered columns make every row a fresh scan and break number alignment.
+- Money columns always show two decimals. A real zero is `$0.00`; use `—` only for "doesn't apply", and say once what it means.
+
+<Canvas of={TableStories.Alignment} />
+
+## Header and cell copy
+
+- **Sentence case, never all caps.** Vietnamese diacritics crowd above capitals, and caps headers compete with the uppercase status chips.
+- **Short nouns, in the page's language.** Vietnamese labels run roughly a third longer; let a header wrap to two lines rather than truncating or abbreviating it.
+- **One date format per table.** Use "Sat, Jan 30" within a season and "Jan 30, 2027" across years. Write time ranges with an en dash: "7:00–10:00 AM". Check the weekday matches the date before publishing.
+- **Status uses the [Status Chips](?path=/docs/guidelines-status-chips--docs)** with their fixed meanings. Don't invent new status words for one table.
+- **No blank cells.** A blank reads as missing data; use `—` for "doesn't apply".
+
+## Row actions
+
+- One action per row, in the last column, usually a small secondary pill ("Open"). Further actions belong on the record's page or in a menu.
+- No primary buttons in rows. The page's one primary CTA ([Button Hierarchy](?path=/docs/guidelines-button-hierarchy--docs)) is never repeated per row.
+- Destructive actions (remove, archive) stay off the row; put them on the record's page behind a confirmation.
+- Use the whole-row hover (`.ls-table--hover`) only when the row has an action.
+
+## Sorting and filtering
+
+- **Default sort matches the job:** booth order for load-in, "Needs you" first for a work queue, newest first for activity.
+- **State the sort in the caption.** It can be visually hidden (`.ls-sr-only`) when the page title already explains the table.
+- **Sortable headers** use a real `<button class="ls-table-sort">` inside the `<th>`. Only one `<th>` at a time carries `aria-sort`. Click the headers above to try it.
+- **Sort Vietnamese names with Vietnamese collation** (`localeCompare(x, "vi")`), so names like Đặng sort after D and tone marks don't scramble the order. Display names exactly as written.
+- Put filters above the table and show the result count when filtered.
+
+## Empty, loading, and long tables
+
+- **Empty:** keep the header, say why it's empty, and offer the way out.
+- **Loading:** keep the header and show a single "Loading…" row so the layout doesn't jump.
+- **Long:** paginate staff tables past about 50 rows. For a long table that must stay on one page, add a sticky header (`.ls-table--sticky` inside `.ls-table-wrap--scroll`).
+
+<Canvas of={TableStories.EmptyState} />
+
+## Phones
+
+- **Three or fewer short columns:** keep the table as is.
+- **Records with many fields (admin lists):** add `.ls-table--stack`. Below `640px`, each row becomes a block with the name as its title and each value labeled from `data-label`. Open the [Mobile: stacked rows](?path=/story/experimental-data-table--mobile-stacked) story (pinned to 375px) to see it.
+- **Comparisons people read across (tiers, schedules):** keep the grid and let it scroll sideways inside `.ls-table-wrap`, with the first column as the row header. See [Mobile: sideways scroll](?path=/story/experimental-data-table--mobile-scroll).
+- Don't shrink text below `--ls-text-sm` to make a table fit.
+
+## Accessibility
+
+- Use real table markup: a `<caption>` (visible or `.ls-sr-only`), `<th scope="col">` for column headers, and `<th scope="row">` for row headers in reference grids.
+- Status is never color alone; chips always carry words.
+- A wrapper that scrolls gets `tabindex="0"`, `role="region"`, and an `aria-label` so keyboard users can reach and scroll it.
+- An actions header with no visible text still gets a hidden label (`<span class="ls-sr-only">Actions</span>`).
+
+## Privacy on public pages
+
+- Tables that list festival applicants or vendors with balances, statuses, or contact details are **staff-only** (Portal admin). A vendor or sponsor sees only their own rows.
+- High school students appear by **first name only** in any public table (rosters, champions, volunteer credits).
+- When a table names another festival or event, copy its exact name, host, and dates from the season calendar; don't paraphrase.
