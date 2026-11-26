@@ -5,11 +5,19 @@
  */
 
 import { initNavShell, initSchemeToggle } from "./patterns/nav-shell/nav-shell.js";
-import { initDocScroll, initHeadingAnchors } from "./patterns/doc-layout/doc-toc.js";
+import { initDocScroll, initHeadingAnchors, refreshTocPager } from "./patterns/doc-layout/doc-toc.js";
 import { initLangSwitch } from "./patterns/lang-switch/lang-switch.js";
 import { initSheets } from "./experimental/sheet/sheet.js";
 
-export { initNavShell, initSchemeToggle, initDocScroll, initHeadingAnchors, initLangSwitch, initSheets };
+export {
+  initNavShell,
+  initSchemeToggle,
+  initDocScroll,
+  initHeadingAnchors,
+  refreshTocPager,
+  initLangSwitch,
+  initSheets,
+};
 
 export function initAll(root = document, options = {}) {
   initSchemeToggle(root, options.scheme);
@@ -28,6 +36,7 @@ if (typeof window !== "undefined") {
     initSchemeToggle,
     initDocScroll,
     initHeadingAnchors,
+    refreshTocPager,
     initLangSwitch,
     initSheets,
   };

@@ -347,6 +347,30 @@ export function initDocScroll(options = {}) {
     });
   }
 
+  function scrollToSection(id, behavior = "smooth") {
+    const target = id ? document.getElementById(id) : null;
+    if (!target) return;
+    target.scrollIntoView({ behavior, block: "start" });
+  }
+
+  function navigateToSection(id, behavior = "smooth") {
+    if (!id) return;
+    pinnedId = id;
+    setActive(id);
+    scrollToSection(id, behavior);
+    if (syncHash) {
+      try {
+        window.history.replaceState(null, "", `#${encodeURIComponent(id)}`);
+      } catch {
+        /* ignore */
+      }
+    }
+    clearTimeout(pinTimer);
+    pinTimer = setTimeout(() => {
+      pinnedId = null;
+    }, 900);
+  }
+
   links.forEach((link) => {
     link.addEventListener("click", () => {
       const id = link.getAttribute("data-toc-target");
@@ -365,9 +389,17 @@ export function initDocScroll(options = {}) {
 
   return {
     pager,
+    scrollToSection,
+    navigateToSection,
     refresh() {
       pager?.measure({ unhide: true });
       setActive(resolveCurrent());
     },
   };
+}
+
+export function refreshTocPager() {
+  for (const p of tocPagers) {
+    p.measure({ unhide: true });
+  }
 }
