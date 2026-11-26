@@ -7,7 +7,7 @@
       "vendorDir": "vendor/lsds",
       "lockFile": "lsds.lock.json",
       "devPort": 8765,
-      "theme": "eglny",
+      "theme": "vermillion",
       "fonts": false,
       "pilot": true
     },
@@ -18,7 +18,7 @@
       "vendorDir": "src/vendor/lsds",
       "lockFile": "lsds.lock.json",
       "devPort": 5173,
-      "theme": "portal",
+      "theme": "caphe",
       "pilot": true
     },
     "lss": {
@@ -28,7 +28,7 @@
       "vendorDir": "src/vendor/lsds",
       "lockFile": "lsds.lock.json",
       "devPort": 4173,
-      "theme": "lss",
+      "theme": "midtown",
       "fonts": false,
       "pilot": true
     },
@@ -39,7 +39,7 @@
       "vendorDir": "vendor/lsds",
       "lockFile": "lsds.lock.json",
       "devPort": 8766,
-      "theme": "krewe",
+      "theme": "verdant",
       "pilot": false
     },
     "cpalss": {
@@ -49,7 +49,7 @@
       "vendorDir": "vendor/lsds",
       "lockFile": "lsds.lock.json",
       "devPort": 8767,
-      "theme": "cpalss",
+      "theme": "caphe",
       "pilot": false
     },
     "greatlantern": {
@@ -79,7 +79,7 @@
       "vendorDir": "src/vendor/lsds",
       "lockFile": "lsds.lock.json",
       "devPort": 5174,
-      "theme": "portal",
+      "theme": "caphe",
       "pilot": false
     },
     "sacpassport": {
