@@ -31,10 +31,16 @@ logging.getLogger("fontTools").setLevel(logging.ERROR)
 ROOT = Path(__file__).resolve().parents[2]
 WEIGHTS = ["Regular", "RegularItalic", "Medium", "SemiBold", "Bold", "BoldItalic"]
 SAMPLE_PAIRS = [(a, b) for a in "TAVLYPFWrvy" for b in "oaeVTAY.,"]
+QUOTES = ["'", '"', "\u2018", "\u2019", "\u201c", "\u201d"]
+EXTRA_LEFTS = ["T", "F", "P", *QUOTES]
+EXTRA_LC_VOWELS = ["a", "e", "o", "u"]
+EXTRA_UC_VOWELS = ["A", "E", "O", "U"]
+EXTRA_PUNCT = [".", ","]
 DESCRIPTION = (
     "Modified for the Little Saigon Sacramento Design System: Vietnamese glyphs from the "
     "Metropolis+ Viet hoa build (Catterio); kerning from upstream Metropolis v11 "
-    "(Chris Simpson, Unlicense), extended to Vietnamese letters with a collision clamp."
+    "(Chris Simpson, Unlicense), extended to T, F, P, quotes, and Vietnamese letters "
+    "with a collision clamp."
 )
 
 # Collision clamp (font units, 1000 upm): edge profiles in BAND-high slices; a pair's
@@ -223,13 +229,28 @@ def edge_profiles(font, glyph):
     return rsb, lsb
 
 
-def clamp(k0, left, right, base_left, base_right):
-    """Least-negative-change kern so the pair's differing bands clear max(FLOOR, base gap)."""
+def ov_stats(pa, pb):
+    """Minimum and mean horizontal gap across overlapping vertical bands."""
+    rsb, lsb = pa[0], pb[1]
+    bands = sorted(rsb.keys() & lsb.keys())
+    if not bands:
+        return None, None
+    gaps = [rsb[b] + lsb[b] for b in bands]
+    return min(gaps), sum(gaps) / len(gaps)
+
+
+def clamp(k0, left, right, base_left, base_right, cap_required=None):
+    """Least-negative-change kern so the pair's differing bands clear required gap."""
     rsb, lsb = left[0], right[1]
     brsb, blsb = base_left[0], base_right[1]
     base_bands = brsb.keys() & blsb.keys()
     base_gap = min((brsb[b] + blsb[b] for b in base_bands), default=math.inf) + k0
-    required = FLOOR if math.isinf(base_gap) else max(FLOOR, base_gap)
+    if math.isinf(base_gap):
+        required = FLOOR
+    elif cap_required is not None:
+        required = max(FLOOR, min(base_gap, cap_required))
+    else:
+        required = max(FLOOR, base_gap)
     need = k0
     for b in rsb.keys() & lsb.keys():
         if b in base_bands and abs(rsb[b] - brsb[b]) <= 2 and abs(lsb[b] - blsb[b]) <= 2:
@@ -238,6 +259,93 @@ def clamp(k0, left, right, base_left, base_right):
     if k0 >= 0 or need <= k0:
         return k0
     return min(0, math.ceil(need))
+
+
+def derive_extra_base_kerning(k_orig, prof):
+    """Derive base kerning for T, F, P, and quotes from outline optical gaps vs v11 pairs."""
+    ref_cap_lc_min = sum(ov_stats(prof[a], prof["o"])[0] + k_orig[a, "o"] for a in "VWY") / 3
+    ref_cap_lc_mean = sum(ov_stats(prof[a], prof["o"])[1] + k_orig[a, "o"] for a in "VWY") / 3
+    ref_no_min, _ = ov_stats(prof["n"], prof["o"])
+    ref_Ho_min, _ = ov_stats(prof["H"], prof["o"])
+    ref_cap_A_min = sum(ov_stats(prof[a], prof["A"])[0] + k_orig[a, "A"] for a in "VW") / 2
+    ref_vdot_k = (k_orig["v", "."] + k_orig["w", "."] + k_orig["y", "."]) / 3
+    ref_Yo_k = k_orig["Y", "o"]
+
+    def neg(val, cap=-140):
+        v = round(val)
+        return 0 if v > -8 else max(cap, v)
+
+    out = {}
+
+    # T + lowercase vowels (crossbar over x-height) and baseline punctuation.
+    # T+E and T+U stay at 0 (vertical cap-height stems); T+A/T+O keep v11 values when present.
+    t_lc_target_mean = ref_cap_lc_mean + 55
+    for b in EXTRA_LC_VOWELS:
+        if k_orig.get(("T", b), 0) == 0:
+            mn, mean = ov_stats(prof["T"], prof[b])
+            scale = 0.85 if b == "u" else 1.0
+            out["T", b] = neg(max(t_lc_target_mean - mean, ref_cap_lc_min - mn) * scale, cap=round(ref_Yo_k * 0.82))
+    if k_orig.get(("T", "A"), 0) == 0:
+        mn, _ = ov_stats(prof["T"], prof["A"])
+        out["T", "A"] = neg(ref_cap_A_min - mn, cap=-55)
+    for b in EXTRA_PUNCT:
+        if k_orig.get(("T", b), 0) == 0:
+            out["T", b] = neg(ref_vdot_k * 0.90, cap=-115)
+
+    # F + vowels & baseline punctuation (middle bar limits lowercase; E, O, U stay at 0).
+    f_min_floor = max(FLOOR + 30, ref_no_min * 0.76)
+    for b in EXTRA_LC_VOWELS:
+        if k_orig.get(("F", b), 0) == 0:
+            mn, mean = ov_stats(prof["F"], prof[b])
+            out["F", b] = neg(max(-(mean - (ref_cap_lc_mean + 135)) * 0.35, f_min_floor - mn), cap=-55)
+    if k_orig.get(("F", "A"), 0) == 0:
+        mn, _ = ov_stats(prof["F"], prof["A"])
+        out["F", "A"] = neg((ref_cap_lc_min + 12) - mn, cap=-75)
+    for b in EXTRA_PUNCT:
+        if k_orig.get(("F", b), 0) == 0:
+            out["F", b] = neg(ref_vdot_k * 1.00, cap=-120)
+
+    # P + vowels & baseline punctuation (upper bowl limits lowercase; E, O, U stay at 0).
+    p_min_floor = max(FLOOR + 20, ref_no_min * 0.72)
+    for b in EXTRA_LC_VOWELS:
+        if k_orig.get(("P", b), 0) == 0:
+            mn, mean = ov_stats(prof["P"], prof[b])
+            out["P", b] = neg(max(-(mean - (ref_cap_lc_mean + 45)) * 0.30, p_min_floor - mn), cap=-35)
+    if k_orig.get(("P", "A"), 0) == 0:
+        mn, _ = ov_stats(prof["P"], prof["A"])
+        out["P", "A"] = neg((ref_cap_lc_min + 10) - mn, cap=-75)
+    for b in EXTRA_PUNCT:
+        if k_orig.get(("P", b), 0) == 0:
+            out["P", b] = neg(ref_vdot_k * 1.10, cap=-130)
+
+    # Quotes + vowels (E and U have vertical cap-height stems and stay at 0).
+    for q in QUOTES:
+        for b in EXTRA_LC_VOWELS:
+            if k_orig.get((q, b), 0) == 0:
+                mn, _ = ov_stats(prof[q], prof[b])
+                out[q, b] = neg(ref_cap_lc_min - mn, cap=-65)
+        if k_orig.get((q, "A"), 0) == 0:
+            mn, _ = ov_stats(prof[q], prof["A"])
+            out[q, "A"] = neg((ref_cap_A_min - 25) - mn, cap=-85)
+        if k_orig.get((q, "O"), 0) == 0:
+            mn, _ = ov_stats(prof[q], prof["O"])
+            out[q, "O"] = neg((ref_Ho_min + 8) - mn, cap=-40)
+
+    # Safety clamp against FLOOR on base pairs themselves.
+    safe = {}
+    for (a, b), k in out.items():
+        if not k:
+            continue
+        mn, _ = ov_stats(prof[a], prof[b])
+        if mn is not None and mn + k < FLOOR:
+            k = min(0, math.ceil(FLOOR - mn))
+        if k:
+            safe[a, b] = k
+    return safe, ref_no_min
+
+
+def group_of(left):
+    return "quotes" if left in QUOTES else left
 
 
 def add_vi_kerning(font):
@@ -253,28 +361,67 @@ def add_vi_kerning(font):
         if b != c and b in base and b in orig:
             base[c] = b
     new = sorted(c for c in base if c not in orig)
-    chars = orig + new
+
+    # Extra characters needed for T/F/P/quotes kerning + all accented vowels (incl. u/U/E variants).
+    vowel_bases = set(EXTRA_LC_VOWELS + EXTRA_UC_VOWELS)
+    extra_base_of = {}
+    for c in letters:
+        if c in EXTRA_PUNCT or c in vowel_bases:
+            extra_base_of[c] = c
+        elif c.isalpha():
+            b = BASE_OVERRIDES.get(c, unicodedata.normalize("NFD", c)[0])
+            if b in vowel_bases:
+                extra_base_of[c] = b
+    extra_chars = sorted(
+        c for c in letters
+        if c not in base and (c in EXTRA_LEFTS or c in extra_base_of or c in "Hn")
+    )
+    chars = orig + new + extra_chars
+
     lookup0, *other = [lk for lk in font["GPOS"].table.LookupList.Lookup if lk.LookupType == 2]
     for lk in other:
         for st in lk.SubTable:
-            assert not ({letters[c] for c in new} & set(st.Coverage.glyphs)), "VI glyph in a secondary lookup"
+            assert not ({letters[c] for c in new + extra_chars} & set(st.Coverage.glyphs)), "glyph in a secondary lookup"
 
     k_orig = kern_matrix(font, chars)
     prof = {c: edge_profiles(font, letters[c]) for c in chars}
-    target, clamps = {}, []
-    for a in chars:
-        for b in chars:
+    extra_base, ref_no_min = derive_extra_base_kerning(k_orig, prof)
+
+    target, clamps, extra_pairs = {}, [], set()
+    # 1. Existing v11-inherited VI kerning (identical to HEAD).
+    vi_chars = orig + new
+    for a in vi_chars:
+        for b in vi_chars:
             if a in orig and b in orig:
                 continue
             k0 = k_orig[base[a], base[b]]
             k = clamp(k0, prof[a], prof[b], prof[base[a]], prof[base[b]]) if k0 else 0
             target[a, b] = k
             if k != k0:
-                clamps.append((a + b, k0, k))
+                clamps.append(("VI", a + b, k0, k))
+
+    # 2. Newly designed T, F, P, and quotes kerning (never overwrites non-zero HEAD pairs).
+    for a in EXTRA_LEFTS:
+        if a not in letters:
+            continue
+        for b, rb in sorted(extra_base_of.items()):
+            if (a, rb) not in extra_base:
+                continue
+            if k_orig.get((a, b), 0) != 0 or target.get((a, b), 0) != 0:
+                continue
+            k0 = extra_base[a, rb]
+            k = k0 if b == rb else clamp(k0, prof[a], prof[b], prof[a], prof[rb], cap_required=ref_no_min)
+            target[a, b] = k
+            extra_pairs.add((a, b))
+            if k != k0:
+                clamps.append((group_of(a), a + b, k0, k))
 
     # Join a letter to its base's classes only when its whole row/column kerns unchanged.
-    join_left = [c for c in new if all(target[c, b] == k_orig[base[c], base[b]] for b in chars)]
-    join_right = [c for c in new if all(target[a, c] == k_orig[base[a], base[c]] for a in chars)]
+    join_left = [c for c in new if all(target.get((c, b), 0) == k_orig[base[c], base[b]] for b in vi_chars)]
+    join_right = [
+        c for c in new
+        if all(target.get((a, c), 0) == k_orig[base[a], base[c]] for a in vi_chars if (a, c) not in extra_pairs)
+    ]
     gid = font.getReverseGlyphMap()
     for st in lookup0.SubTable:
         if st.Format != 2:
@@ -303,16 +450,34 @@ def add_vi_kerning(font):
         lookup0.SubTableCount = len(lookup0.SubTable)
 
     final = kern_matrix(font, chars)
-    latin_ok = all(final[a, b] == k_orig[a, b] for a in orig for b in orig)
+    latin_kept = [(a, b) for a in orig for b in orig if (a, b) not in extra_pairs]
+    latin_ok = all(final[p] == k_orig[p] for p in latin_kept)
     vi_ok = all(final[p] == k for p, k in target.items())
+
+    groups = {}
+    for (a, b), k in target.items():
+        g = group_of(a) if (a, b) in extra_pairs else "VI"
+        rec = groups.setdefault(g, {"pairs": 0, "clamped": []})
+        if k:
+            rec["pairs"] += 1
+    for g, pair, k0, k in clamps:
+        groups.setdefault(g, {"pairs": 0, "clamped": []})["clamped"].append((pair, k0, k))
+    for rec in groups.values():
+        rec["clamped"].sort(key=lambda c: c[2] - c[1], reverse=True)
+
     return {
-        "latin_pairs": len(orig) ** 2,
+        "latin_pairs": len(latin_kept),
+        "latin_new": sum(1 for a in orig for b in orig if (a, b) in extra_pairs and target[a, b] != 0),
         "latin_ok": latin_ok,
         "vi_ok": vi_ok,
         "vi_letters": len(new),
-        "vi_pairs": sum(1 for k in target.values() if k),
-        "clamped": sorted(clamps, key=lambda c: c[2] - c[1], reverse=True),
-        "zeroed": sum(1 for c in clamps if c[2] == 0),
+        "vi_pairs": sum(1 for p, k in target.items() if k and p not in extra_pairs),
+        "extra_base": extra_base,
+        "groups": groups,
+        "clamped": sorted([(p, k0, k) for _, p, k0, k in clamps], key=lambda c: c[2] - c[1], reverse=True),
+        "extra_clamped": sorted([(p, k0, k) for g, p, k0, k in clamps if g != "VI"], key=lambda c: c[2] - c[1], reverse=True),
+        "zeroed": sum(1 for _, _, _, k in clamps if k == 0),
+        "extra_zeroed": sum(1 for g, _, _, k in clamps if g != "VI" and k == 0),
         "join_left": len(join_left),
         "join_right": len(join_right),
         "exceptions": len(exceptions),
@@ -350,24 +515,34 @@ def build(weight, vi_dir, ref_dir, out_dir):
     cmap = built.getBestCmap()
     vi = vietnamese_letters()
     vi_missing = [ch for ch in vi if ord(ch) not in cmap]
-    nonzero = sum(1 for v in ref.values() if v)
-    clamped = stats["clamped"]
+    designed_keys = {a + b for a, b in stats["extra_base"]}
+    kept = [p for p in ref if p not in designed_keys]
+    sample_ok = all(got[p] == ref[p] for p in kept)
+    nonzero_kept = sum(1 for p in kept if ref[p])
+    extra_clamped = stats["extra_clamped"]
     print(
         weight,
         "| coverage sorted:", sorted_ok,
-        "| kern pairs match:", got == ref, f"({nonzero} nonzero of {len(ref)} sampled)",
-        f"| Latin pairs unchanged: {stats['latin_ok']} ({stats['latin_pairs']})",
+        f"| v11 sample pairs match: {sample_ok} ({nonzero_kept} nonzero of {len(kept)} kept; {len(ref) - len(kept)} newly kerned)",
+        f"| v11 Latin pairs unchanged: {stats['latin_ok']} ({stats['latin_pairs']}; {stats['latin_new']} newly kerned)",
         f"| VI letters {len(vi) - len(vi_missing)}/{len(vi)}",
         f"missing {''.join(vi_missing)}" if vi_missing else "",
     )
+    grp_summary = ", ".join(
+        f"{g}:{stats['groups'][g]['pairs']} (clamped {len(stats['groups'][g]['clamped'])})"
+        for g in ("T", "F", "P", "quotes", "VI")
+        if g in stats["groups"]
+    )
     print(
-        f"  VI kerning: {stats['vi_pairs']} pairs for {stats['vi_letters']} letters"
-        f" | clamped {len(clamped)} ({stats['zeroed']} to 0)"
+        f"  groups: {grp_summary}"
         f" | class joins L{stats['join_left']}/R{stats['join_right']}, {stats['exceptions']} explicit pairs"
         f" | targets realised: {stats['vi_ok']}"
     )
-    print("  largest clamps:", ", ".join(f"{p} {k0}→{k}" for p, k0, k in clamped[:10]))
-    return sorted_ok and got == ref and stats["latin_ok"] and stats["vi_ok"] and not vi_missing
+    print(
+        f"  new-group clamps: {len(extra_clamped)} ({stats['extra_zeroed']} to 0)"
+        + (": " + ", ".join(f"{p} {k0}→{k}" for p, k0, k in extra_clamped[:10]) if extra_clamped else "")
+    )
+    return sorted_ok and sample_ok and stats["latin_ok"] and stats["vi_ok"] and not vi_missing
 
 
 def main():
