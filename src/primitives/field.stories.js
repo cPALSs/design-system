@@ -8,6 +8,7 @@ const COPY = {
     orgPlaceholder: "Little Saigon Community Kitchen",
     orgHint: "Shown publicly on the festival map and vendor list.",
     loadLabel: "Preferred load-in day",
+    optNone: "Choose a day",
     optFri: "Friday afternoon (setup)",
     optSat: "Saturday morning (6:30 AM)",
     phoneLabel: "Day-of mobile phone",
@@ -18,6 +19,7 @@ const COPY = {
     orgPlaceholder: "Bếp Cộng Đồng Little Saigon",
     orgHint: "Hiển thị công khai trên bản đồ và danh sách gian hàng lễ hội.",
     loadLabel: "Ngày dựng gian hàng mong muốn",
+    optNone: "Chọn ngày",
     optFri: "Chiều thứ Sáu (chuẩn bị trước)",
     optSat: "Sáng thứ Bảy (6:30 sáng)",
     phoneLabel: "Số điện thoại di động ngày lễ hội",
@@ -39,6 +41,7 @@ export const FormFields = {
           <div class="ls-field">
             <label class="ls-field-label" for="ls-load-day">${t.loadLabel}</label>
             <select class="ls-field-select" id="ls-load-day">
+              <option value="">${t.optNone}</option>
               <option>${t.optFri}</option>
               <option>${t.optSat}</option>
             </select>

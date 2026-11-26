@@ -27,6 +27,11 @@ Accessible labeled inputs, selects, textareas, hints, and error states designed 
 | `--ls-field-fg` | `var(--ls-foreground)` |
 | `--ls-field-border` | `var(--ls-input)` |
 | `--ls-field-radius` | `var(--ls-radius-sm)` |
+| `--ls-field-placeholder` | `color-mix(in oklab, var(--ls-muted-foreground) 65%, var(--ls-field-bg))` |
+
+## Placeholders
+
+Input and textarea placeholders use `--ls-field-placeholder` at full opacity (Firefox otherwise dims them), so an empty field reads clearly lighter than entered text in both schemes. A select whose checked option has `value=""` (e.g. `<option value="">Choose a day</option>`) shows the same placeholder color until a real choice is made; the open option list keeps `--ls-field-fg`.
 
 ## Select caret
 
