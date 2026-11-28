@@ -1,0 +1,92 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as FlierStories from "./flier.stories.js";
+
+<Meta of={FlierStories} />
+
+# Flier (`.ls-flier`)
+
+A poster or flyer image that behaves differently by screen size. On desktop, clicking it opens the lightbox (`.ls-lightbox`), with a Share action beside close. On phones, the image stays inline so visitors can pinch-zoom it, and a Share button sits over the image. Use it for any flier that people save, share, or register from. An optional QR code can be turned into a tap target that opens a link.
+
+Share uses the Web Share API when the browser has it. Otherwise the action copies the page URL and shows a short toast.
+
+## Default
+
+<Canvas of={FlierStories.Default} />
+
+```html
+<figure class="ls-flier" data-ls-flier-title="Spring Showcase">
+  <a class="ls-flier-open" href="/posters/spring.jpg"
+     data-ls-flier-alt="Spring showcase flier" data-ls-flier-caption="Spring Showcase — Saturday, March 14">
+    <img class="ls-flier-img" src="/posters/spring.jpg" alt="Spring showcase flier"
+         width="1080" height="1334" loading="lazy" />
+  </a>
+</figure>
+<script>LSDS.initFliers(document);</script>
+```
+
+## QR hotspot
+
+Add a link over the QR code. Its position is set as percentages of the image, so it scales with the flier. Find the four numbers from the flier file (left, top, width, height as a percentage of the full image).
+
+<Canvas of={FlierStories.WithQrHotspot} />
+
+```html
+<figure class="ls-flier" data-ls-flier-title="Spring Showcase">
+  <a class="ls-flier-open" href="/posters/spring.jpg" data-ls-flier-alt="Spring showcase flier">
+    <img class="ls-flier-img" src="/posters/spring.jpg" alt="Spring showcase flier" width="1080" height="1334" />
+  </a>
+  <a class="ls-flier-qr" href="https://example.org/register" target="_blank" rel="noopener"
+     style="--ls-flier-qr-x:10.1%;--ls-flier-qr-y:75.1%;--ls-flier-qr-w:22.2%;--ls-flier-qr-h:17.5%"
+     aria-label="Scan QR code to register"></a>
+</figure>
+```
+
+The QR link sits beside the image link, not inside it. Nested links are invalid HTML.
+
+## Rendered by JavaScript
+
+If the markup is inserted after page load, call `initFliers` on the new container. Figures that are already bound are skipped.
+
+```js
+container.innerHTML = fliersHtml;
+LSDS.initFliers(container);
+```
+
+## Behavior
+
+| Viewport | Image tap | Action |
+|---|---|---|
+| Above 768px | Opens the lightbox | Share (or Copy link) in the lightbox top bar, left of close |
+| 768px and below | Nothing (pinch-zoom works) | Share (or Copy link) button, lower right of the image |
+
+The 768px breakpoint is fixed in CSS and mirrored in JavaScript. CSS custom properties cannot drive media queries.
+
+## Attributes
+
+| Attribute | On | Meaning |
+|---|---|---|
+| `.ls-flier` | `figure` | Root. Required. |
+| `.ls-flier-open` | `a` | The image link. Required. Its `href` is the image URL, and it is the no-JavaScript fallback. |
+| `data-ls-flier-title` | `figure` | Name used for Share and Copy link labels. Falls back to the image alt text. |
+| `data-ls-flier-share-url` | `figure` | Page URL for Copy link and Share. Defaults to the current page. |
+| `data-ls-flier-alt` | `a.ls-flier-open` | Alt text in the lightbox. |
+| `data-ls-flier-caption` | `a.ls-flier-open` | Caption in the lightbox. Defaults to the title. |
+| `data-ls-flier-src` | `a.ls-flier-open` | Image URL override. Defaults to `href`. |
+| `.ls-flier-qr` | `a` | Optional QR hotspot. Needs the four `--ls-flier-qr-*` variables. |
+
+## Labels
+
+Share, Copy link, the toast messages, and the QR label follow `<html lang>`. English and Vietnamese are built in. The QR label can be overridden with `aria-label` on `.ls-flier-qr`.
+
+## Component CSS variables
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `--ls-flier-max-width` | `28rem` | Width cap for the figure |
+| `--ls-flier-inset` | `0.75rem` | Distance of the Share and zoom controls from the image edge |
+| `--ls-flier-chip` / `--ls-flier-chip-hover` | 28% / 48% of `--ls-media-bg` | Translucent control background |
+| `--ls-flier-chip-edge` / `--ls-flier-chip-edge-hover` | 35% / 55% of `--ls-media-fg` | Control border |
+| `--ls-flier-focus` | `--ls-ring` | Focus outline |
+| `--ls-flier-qr-x`, `-y`, `-w`, `-h` | none | QR hotspot position and size (set inline per flier) |
+
+Controls use the media tokens, so they stay dark in both light and dark schemes, the same as the lightbox.

@@ -11,6 +11,7 @@ import { initSheets } from "./experimental/sheet/sheet.js";
 import { initTocDrawer } from "./experimental/toc-drawer/toc-drawer.js";
 import { initTabs } from "./experimental/tabs/tabs.js";
 import { initLightbox, openLightbox, closeLightbox } from "./experimental/lightbox/lightbox.js";
+import { initFliers } from "./experimental/flier/flier.js";
 
 export {
   initNavShell,
@@ -25,6 +26,7 @@ export {
   initLightbox,
   openLightbox,
   closeLightbox,
+  initFliers,
 };
 
 export function initAll(root = document, options = {}) {
@@ -34,6 +36,7 @@ export function initAll(root = document, options = {}) {
   initSheets(root);
   initTabs(root);
   initLightbox(root);
+  initFliers(root);
   if (root.querySelector?.("[data-ls-toc]")) {
     initDocScroll(options.docScroll);
   }
@@ -55,6 +58,7 @@ if (typeof window !== "undefined") {
     initLightbox,
     openLightbox,
     closeLightbox,
+    initFliers,
   };
 
   if (document.readyState === "loading") {
