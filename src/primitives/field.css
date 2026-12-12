@@ -188,4 +188,12 @@
   .ls-fieldset > .ls-field-error {
     margin-top: 0.35rem;
   }
+
+  /* Rule between sections of a long form. Pair with a short heading
+     after it to name the next section. */
+  .ls-form-rule {
+    margin: 1.25rem 0;
+    border: 0;
+    border-top: 1px solid var(--ls-border);
+  }
 }

@@ -20,6 +20,7 @@ const COPY = {
     roleGeneral: "General volunteering",
     roleLion: "Lion dance performer",
     rolesHint: "Pick all that apply.",
+    sectionYou: "About you",
   },
   vi: {
     orgLabel: "Tên tổ chức hoặc cơ sở kinh doanh",
@@ -38,6 +39,7 @@ const COPY = {
     roleGeneral: "Tình nguyện viên chung",
     roleLion: "Biểu diễn múa lân",
     rolesHint: "Chọn tất cả mục phù hợp.",
+    sectionYou: "Thông tin của bạn",
   },
 };
 
@@ -91,6 +93,8 @@ export const Fieldset = {
           </div>
           <p class="ls-field-hint">${t.rolesHint}</p>
         </fieldset>
+        <hr class="ls-form-rule" />
+        <p class="ls-field-label">${t.sectionYou}</p>
         <div class="ls-field">
           <label class="ls-field-label" for="ls-org-name-2">${t.orgLabel}</label>
           <input class="ls-field-input" id="ls-org-name-2" type="text" />
