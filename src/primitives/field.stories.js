@@ -13,6 +13,13 @@ const COPY = {
     optSat: "Saturday morning (6:30 AM)",
     phoneLabel: "Day-of mobile phone",
     phoneErr: "Enter a 10-digit mobile number for day-of dispatch.",
+    clubLegend: "Volunteering with a club or organization?",
+    clubYes: "With a club or organization",
+    clubNo: "No, on my own",
+    rolesLegend: "What are you signing up for?",
+    roleGeneral: "General volunteering",
+    roleLion: "Lion dance performer",
+    rolesHint: "Pick all that apply.",
   },
   vi: {
     orgLabel: "Tên tổ chức hoặc cơ sở kinh doanh",
@@ -24,6 +31,13 @@ const COPY = {
     optSat: "Sáng thứ Bảy (6:30 sáng)",
     phoneLabel: "Số điện thoại di động ngày lễ hội",
     phoneErr: "Vui lòng nhập số điện thoại 10 chữ số để ban tổ chức liên lạc.",
+    clubLegend: "Bạn tình nguyện cùng câu lạc bộ hoặc tổ chức?",
+    clubYes: "Cùng câu lạc bộ hoặc tổ chức",
+    clubNo: "Không, tôi đi một mình",
+    rolesLegend: "Bạn đăng ký làm gì?",
+    roleGeneral: "Tình nguyện viên chung",
+    roleLion: "Biểu diễn múa lân",
+    rolesHint: "Chọn tất cả mục phù hợp.",
   },
 };
 
@@ -51,6 +65,35 @@ export const FormFields = {
             <input class="ls-field-input" id="ls-phone" type="tel" aria-invalid="true" value="916-555" />
             <p class="ls-field-error">${t.phoneErr}</p>
           </div>
+        </div>
+      </form>
+    `;
+  },
+};
+
+export const Fieldset = {
+  render: (_args, { globals }) => {
+    const t = COPY[globals.locale] || COPY.en;
+    return `
+      <form style="max-width:30rem" onsubmit="return false">
+        <fieldset class="ls-fieldset">
+          <legend class="ls-fieldset-legend">${t.clubLegend}</legend>
+          <div class="ls-choice-list">
+            <label class="ls-choice"><input type="radio" name="ls-club" checked /> <span>${t.clubYes}</span></label>
+            <label class="ls-choice"><input type="radio" name="ls-club" /> <span>${t.clubNo}</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="ls-fieldset">
+          <legend class="ls-fieldset-legend">${t.rolesLegend}</legend>
+          <div class="ls-choice-list">
+            <label class="ls-choice"><input type="checkbox" checked /> <span>${t.roleGeneral}</span></label>
+            <label class="ls-choice"><input type="checkbox" /> <span>${t.roleLion}</span></label>
+          </div>
+          <p class="ls-field-hint">${t.rolesHint}</p>
+        </fieldset>
+        <div class="ls-field">
+          <label class="ls-field-label" for="ls-org-name-2">${t.orgLabel}</label>
+          <input class="ls-field-input" id="ls-org-name-2" type="text" />
         </div>
       </form>
     `;

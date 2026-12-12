@@ -19,6 +19,24 @@ Accessible labeled inputs, selects, textareas, hints, and error states designed 
 </div>
 ```
 
+## Fieldset (radios and checkboxes)
+
+A group of radios or checkboxes under one question. There's no box around the group: the legend looks like `.ls-field-label` (same size and weight, flush left), with the same small gap down to the first choice as a label has to its input.
+
+<Canvas of={FieldStories.Fieldset} />
+
+```html
+<fieldset class="ls-fieldset">
+  <legend class="ls-fieldset-legend">Volunteering with a club or organization?</legend>
+  <div class="ls-choice-list">
+    <label class="ls-choice"><input type="radio" name="club" /> <span>With a club</span></label>
+    <label class="ls-choice"><input type="radio" name="club" /> <span>No, on my own</span></label>
+  </div>
+</fieldset>
+```
+
+Keep the choice text in a `<span>` so long options wrap beside the control, not under it.
+
 ## Component CSS variables
 
 | Variable | Default |
@@ -28,6 +46,7 @@ Accessible labeled inputs, selects, textareas, hints, and error states designed 
 | `--ls-field-border` | `var(--ls-input)` |
 | `--ls-field-radius` | `var(--ls-radius-sm)` |
 | `--ls-field-placeholder` | `color-mix(in oklab, var(--ls-muted-foreground) 65%, var(--ls-field-bg))` |
+| `--ls-field-label-size` | `0.875rem` (`.ls-field-label` and `.ls-fieldset-legend`; set it on a form so both match a site's own labels) |
 
 ## Placeholders
 
