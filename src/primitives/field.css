@@ -108,6 +108,11 @@
     border-color: var(--ls-destructive);
   }
 
+  /* A hint or error closes the field: give it more room so it doesn't read as the next field's lead-in. */
+  .ls-field:has(> .ls-field-hint, > .ls-field-error) {
+    margin-bottom: 1.5rem;
+  }
+
   .ls-field-hint {
     margin: 0;
     font-size: 0.82rem;
