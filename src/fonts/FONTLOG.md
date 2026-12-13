@@ -29,7 +29,7 @@ Verified at build time, all six weights: coverage tables sorted; every existing 
 Needs Python 3 with `fonttools`, `brotli`, and `uharfbuzz` (`python3 -m venv /tmp/ftenv && /tmp/ftenv/bin/pip install fonttools brotli uharfbuzz`).
 
 ```bash
-unzip path/to/Metropolis.zip -d /tmp/metro-vi
+unzip tools/fonts/Metropolis.zip -d /tmp/metro-vi
 mkdir -p /tmp/metro-v11
 for w in Regular RegularItalic Medium SemiBold Bold BoldItalic; do
   git -C path/to/eglny show de71388:assets/fonts/Metropolis-$w.woff2 > /tmp/metro-v11/Metropolis-$w.woff2
