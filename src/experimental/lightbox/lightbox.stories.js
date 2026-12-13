@@ -11,6 +11,10 @@ const COPY = {
     galleryCaption: (i) => `Gallery photo ${i} of 3`,
     share: "Share",
     shareAlt: "Flier preview",
+    person: "Thảo Vy",
+    viewPhoto: (n) => `View ${n}'s photo larger`,
+    org: "Lãng Du Band",
+    viewLogo: (n) => `View ${n} logo larger`,
   },
   vi: {
     single: "Mở tờ rơi",
@@ -18,6 +22,10 @@ const COPY = {
     galleryCaption: (i) => `Ảnh thư viện ${i} trên 3`,
     share: "Chia sẻ",
     shareAlt: "Xem trước tờ rơi",
+    person: "Thảo Vy",
+    viewPhoto: (n) => `Xem ảnh lớn của ${n}`,
+    org: "Ban Nhạc Lãng Du",
+    viewLogo: (n) => `Xem logo lớn của ${n}`,
   },
 };
 
@@ -89,5 +97,45 @@ export const WithActions = {
       },
     });
     return wrap;
+  },
+};
+
+const MAGNIFIER = `<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M10.5 8v5M8 10.5h5"/></g></svg>`;
+
+/** A wide "full original" and its square crop, so the zoom shows a crop growing into the whole picture. */
+function portrait(w, h, label) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice"><rect width="1200" height="800" fill="#2d3a7a"/><rect x="0" y="560" width="1200" height="240" fill="#1f6f5c"/><circle cx="600" cy="330" r="150" fill="#f4c542"/><rect x="470" y="470" width="260" height="330" rx="120" fill="#f4c542"/><text x="40" y="90" font-family="Georgia, serif" font-size="64" fill="#9fd3c7">${label}</text></svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+/** Profile photo: round cover crop, full original in the viewer, magnifier chip on the rim. */
+export const ProfilePhoto = {
+  render: (_args, { globals }) => {
+    const t = COPY[globals.locale] || COPY.en;
+    return `
+      <a class="ls-lightbox-thumb ls-lightbox-thumb--round" style="width:8.5rem;height:8.5rem"
+         href="${portrait(1200, 800, "full original")}" data-ls-lightbox
+         data-ls-lightbox-alt="${t.person}" data-ls-lightbox-caption="${t.person}"
+         aria-label="${t.viewPhoto(t.person)}">
+        <img src="${portrait(400, 400, "")}" alt="" width="400" height="400" />
+        <span class="ls-lightbox-chip" aria-hidden="true">${MAGNIFIER}</span>
+      </a>
+    `;
+  },
+};
+
+/** Logo or flyer in a rounded frame. */
+export const FramedLogo = {
+  render: (_args, { globals }) => {
+    const t = COPY[globals.locale] || COPY.en;
+    return `
+      <a class="ls-lightbox-thumb" style="width:10rem;aspect-ratio:4/5"
+         href="${placeholder(2, t.org)}" data-ls-lightbox
+         data-ls-lightbox-alt="${t.org}" data-ls-lightbox-caption="${t.org}"
+         aria-label="${t.viewLogo(t.org)}">
+        <img src="${placeholder(2, t.org)}" alt="" />
+        <span class="ls-lightbox-chip" aria-hidden="true">${MAGNIFIER}</span>
+      </a>
+    `;
   },
 };

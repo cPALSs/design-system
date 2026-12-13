@@ -34,6 +34,35 @@ Triggers that share `data-ls-lightbox-group` open as one set. Arrow keys and the
 </a>
 ```
 
+## Profile photos and logos (zoom from the thumbnail)
+
+The viewer grows out of the trigger's `<img>` and shrinks back into it when it closes (close button, backdrop click or `Escape`). It uses one uniform scale plus a cover clip, so a round or square crop grows into a wider or taller original without squeezing, in either direction. The animation lands on the image's inner box, inside any border ring, and the corner radius morphs from the thumbnail's (a circle stays a circle until it opens).
+
+- Point `href` (or `data-ls-lightbox-src`) at the **full original**. The `<img>` inside can be a cropped copy.
+- The full image is prefetched when a pointer or focus lands on the trigger, so the zoom rarely waits. If it hasn't loaded within 450 ms, the viewer fades in instead.
+- **Reduced motion**, video, YouTube, or a trigger scrolled off screen: a short fade, no zoom.
+- Focus returns to the trigger on close.
+
+`.ls-lightbox-thumb` (add `--round` for people) styles the trigger; `.ls-lightbox-chip` is the magnifier on the surface color, overlapping the lower-right edge (on the rim for round photos). The chip is part of the link, so tapping it opens the viewer too.
+
+<Canvas of={LightboxStories.ProfilePhoto} />
+
+<Canvas of={LightboxStories.FramedLogo} />
+
+```html
+<a class="ls-lightbox-thumb ls-lightbox-thumb--round" href="/img/people/thao-vy.full.jpg"
+   data-ls-lightbox data-ls-lightbox-alt="Thảo Vy" data-ls-lightbox-caption="Thảo Vy"
+   aria-label="View Thảo Vy's photo larger" style="width:8.5rem;height:8.5rem">
+  <img src="/img/people/thao-vy.jpg" alt="" width="400" height="400" />
+  <span class="ls-lightbox-chip" aria-hidden="true"><svg viewBox="0 0 24 24">…</svg></span>
+</a>
+```
+
+| Variable | Default |
+|---|---|
+| `--ls-lightbox-chip-size` | `1.75rem` |
+| `--ls-lightbox-chip-inset` | `-0.4rem` (frame) / `0.1rem` (round) |
+
 ## Extra actions (Share, Download)
 
 Pass `renderChrome` to `initLightbox` (or to `openLightbox` options). It runs each time an item is shown and appends into the action bar. Use `.ls-lightbox-action` for consistent pill buttons.
