@@ -166,6 +166,21 @@ export const ReferenceGrid = {
   },
 };
 
+export const Framed = {
+  name: "Framed (documents)",
+  render: (_args, { globals }) => {
+    const c = t(globals);
+    const [shift, time, need, tasks] = c.shiftCols;
+    return `
+      <div class="ls-table-wrap" style="max-width:48rem">
+        <table class="ls-table ls-table--framed">
+          <thead><tr><th scope="col">${shift}</th><th scope="col">${time}</th><th scope="col" class="ls-table-num">${need}</th><th scope="col">${tasks}</th></tr></thead>
+          <tbody>${c.shifts.map(([s, tm, n, tk]) => `<tr><th scope="row">${s}</th><td class="ls-table-nowrap">${tm}</td><td class="ls-table-num">${n}</td><td>${tk}</td></tr>`).join("")}</tbody>
+        </table>
+      </div>`;
+  },
+};
+
 export const Alignment = {
   name: "Do / Don't: alignment",
   render: (_args, { globals }) => {

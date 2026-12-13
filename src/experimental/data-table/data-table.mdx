@@ -15,6 +15,7 @@ Styles for real `<table>` markup. When to use a table, and how to write and alig
 |---|---|---|
 | `.ls-table` | `<table>` | Row rules only, outer cells flush with the container edge (fits inside `.ls-card`), no rule under the last row |
 | `.ls-table--grid` | `<table>` | Reference / document grid: every cell boxed, shaded header, padded edges, top-aligned cells |
+| `.ls-table--framed` | `<table>` | Quiet document table: one hairline frame with rounded corners, tinted header row, hairlines between rows, padded edges. Same look as tables inside `.ls-prose` |
 | `.ls-table--compact` | `<table>` | Tighter cell padding for long staff lists |
 | `.ls-table--hover` | `<table>` | Row highlight on hover. Only when the row has an action |
 | `.ls-table--sticky` | `<table>` | Header row sticks to the top of its scroll container (pair with `.ls-table-wrap--scroll`) |
@@ -78,5 +79,5 @@ Styles for real `<table>` markup. When to use a table, and how to write and alig
 
 ## Graduation checklist
 
-- Replace Portal `.flush-table` / `.md-table` and EGLNY `.site-doc-table` with `.ls-table` / `.ls-table--grid` in at least one screen each, then move to `src/primitives/data-table.css`.
+- Replace Portal `.flush-table` / `.md-table` and EGLNY `.site-doc-table` with `.ls-table` / `.ls-table--grid` / `.ls-table--framed` (EGLNY done 2026-12-13) in at least one screen each, then move to `src/primitives/data-table.css`.
 - Verify `.ls-table--stack` with screen readers on iOS Safari (changing `display` on table parts has dropped table semantics in older releases).
