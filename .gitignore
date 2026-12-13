@@ -6,3 +6,6 @@ storybook-static/
 *.log
 __pycache__/
 **/Metropolis.zip
+
+# Metropolis source fonts (build input)
+tools/fonts/Metropolis.zip
