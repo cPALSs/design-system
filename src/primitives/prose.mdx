@@ -42,6 +42,8 @@ Wrap any long-form, CMS-style, or Markdown-rendered HTML in `.ls-prose` and plai
 | `--ls-prose-rule` | `var(--ls-border)` |
 | `--ls-prose-accent` | `var(--ls-primary)` (blockquote bar) |
 | `--ls-prose-code-bg` | `var(--ls-muted)` |
+| `--ls-prose-table-border` | `var(--ls-border)` (table frame and header rule) |
+| `--ls-prose-table-head-bg` | `--ls-muted` at 55% (header row tint) |
 | `--ls-prose-measure` | `42rem` |
 | `--ls-prose-flow` | `1em` |
 
@@ -49,4 +51,5 @@ Wrap any long-form, CMS-style, or Markdown-rendered HTML in `.ls-prose` and plai
 
 - Element styles sit inside `:where()` so any `.ls-*` class (e.g. `.ls-btn` inside an article) wins over prose defaults.
 - Links exclude `.ls-btn`, so buttons inside prose keep their button styling.
+- Tables are for short data (numbers, labels, a few words per cell). Long text reads better as headings and paragraphs.
 - Fine print: `<small>`, `<figcaption>`, or `.ls-prose-caption`.
