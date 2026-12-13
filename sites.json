@@ -2,7 +2,7 @@
   "sites": {
     "eglny": {
       "label": "eglny.com",
-      "path": "~/cPALSs/Operations/Sites/eglny",
+      "path": "~/Festivals Committee/Operations/Sites/eglny",
       "kind": "static",
       "vendorDir": "vendor/lsds",
       "lockFile": "lsds.lock.json",
@@ -23,7 +23,7 @@
     },
     "lss": {
       "label": "littlesaigonsac.town",
-      "path": "~/Bao Thoughts/Initiatives/Little Saigon Sactown/site",
+      "path": "~/Bao Productions/Little Saigon Sactown/site",
       "kind": "ssg",
       "vendorDir": "src/vendor/lsds",
       "lockFile": "lsds.lock.json",
@@ -54,7 +54,7 @@
     },
     "greatlantern": {
       "label": "greatlantern.com",
-      "path": "~/cPALSs/Operations/Sites/greatlantern",
+      "path": "~/Festivals Committee/Operations/Sites/greatlantern",
       "kind": "static",
       "vendorDir": "vendor/lsds",
       "lockFile": "lsds.lock.json",
@@ -84,7 +84,7 @@
     },
     "sacpassport": {
       "label": "sacpassport.com",
-      "path": "~/Bao Thoughts/Initiatives/SacPassport",
+      "path": "~/Bao Productions/SacPassport",
       "kind": "vite",
       "vendorDir": "src/vendor/lsds",
       "lockFile": "lsds.lock.json",
