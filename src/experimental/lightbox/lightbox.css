@@ -277,7 +277,7 @@
     background: var(--ls-muted);
   }
 
-  /* Magnifier chip: on the surface color, overlapping the lower-right edge. Part of the
+  /* Magnifier chip: on the page background, overlapping the lower-right edge. Part of the
      trigger, so tapping it opens the viewer too. Neutral so it never competes with links. */
   .ls-lightbox-chip {
     --ls-lightbox-chip-size: 1.75rem;
@@ -293,7 +293,7 @@
     height: var(--ls-lightbox-chip-size);
     border: 1px solid var(--ls-border);
     border-radius: 50%;
-    background: var(--ls-card);
+    background: var(--ls-background);
     color: var(--ls-muted-foreground);
     box-shadow: 0 1px 3px color-mix(in srgb, var(--ls-foreground) 18%, transparent);
     pointer-events: none;
@@ -317,6 +317,6 @@
 
   .ls-lightbox-thumb:focus-visible {
     outline: 2px solid var(--ls-ring);
-    outline-offset: 3px;
+    outline-offset: 2px;
   }
 }
