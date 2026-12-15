@@ -1,0 +1,30 @@
+/* EXPERIMENTAL: ls-check-tree — a parent checkbox over a group of child checkboxes,
+   with the tri-state (indeterminate) parent: checked when all children are on,
+   a dash when some are, empty when none. Incubated from eglny.com/layout's layer list. */
+
+@layer lsds.experimental {
+  .ls-check-tree {
+    --ls-check-tree-indent: 1.55rem; /* checkbox width + .ls-choice gap, so child boxes sit under the parent label */
+    --ls-check-tree-gap: 0.45rem;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--ls-check-tree-gap);
+  }
+
+  .ls-check-tree-children {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ls-check-tree-gap);
+    margin-inline-start: var(--ls-check-tree-indent);
+  }
+
+  .ls-check-tree-children[hidden] {
+    display: none;
+  }
+
+  /* Native checkboxes draw the indeterminate dash in accent-color (set by .ls-choice). */
+  .ls-check-tree :where(input[type="checkbox"]:indeterminate) {
+    accent-color: var(--ls-primary);
+  }
+}

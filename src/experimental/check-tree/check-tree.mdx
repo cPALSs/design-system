@@ -1,0 +1,41 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as CheckTreeStories from "./check-tree.stories.js";
+
+<Meta of={CheckTreeStories} />
+
+# Check tree (`.ls-check-tree`) — Experimental
+
+A parent checkbox over a group of child checkboxes. The parent is tri-state: **checked** when every child is on, a **dash** (indeterminate) when some are, and **empty** when none are. Clicking the parent turns every child on (from empty or dash) or off (from checked). Built on `.ls-choice`, so the boxes and the dash use `--ls-primary`.
+
+## Some children on
+
+<Canvas of={CheckTreeStories.Partial} />
+
+## All on / none on
+
+<Canvas of={CheckTreeStories.All} />
+<Canvas of={CheckTreeStories.None} />
+
+## HTML to copy
+
+```html
+<div class="ls-check-tree" data-ls-check-tree>
+  <label class="ls-choice"><input type="checkbox" data-ls-check-parent><span>Traffic flow</span></label>
+  <div class="ls-check-tree-children">
+    <label class="ls-choice"><input type="checkbox" value="emergency" checked><span>Emergency lanes</span></label>
+    <label class="ls-choice"><input type="checkbox" value="barriers"><span>Barriers</span></label>
+  </div>
+</div>
+```
+
+- `lsds.js` wires every `[data-ls-check-tree]` on load; call `LSDS.initCheckTrees(root)` after adding one later, or `LSDS.syncCheckTree(container)` after changing children from code.
+- Indeterminate is a DOM property, not an attribute, so it can't be set in HTML. The script sets it, plus `aria-checked="mixed"` for screen readers.
+- Children that the parent flips fire a normal bubbling `change`, so existing handlers keep working. The container also fires `ls:check-tree-change` with the checked values.
+- Collapse the children with the `hidden` attribute on `.ls-check-tree-children` (pair with a caret button, `aria-expanded`).
+
+## Component CSS variables
+
+| Variable | Default |
+|---|---|
+| `--ls-check-tree-indent` | `1.55rem` (child boxes line up under the parent's label) |
+| `--ls-check-tree-gap` | `0.45rem` |

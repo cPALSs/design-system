@@ -12,6 +12,7 @@ import { initTocDrawer } from "./experimental/toc-drawer/toc-drawer.js";
 import { initTabs } from "./experimental/tabs/tabs.js";
 import { initLightbox, openLightbox, closeLightbox } from "./experimental/lightbox/lightbox.js";
 import { initFliers } from "./experimental/flier/flier.js";
+import { initCheckTrees, syncCheckTree } from "./experimental/check-tree/check-tree.js";
 
 export {
   initNavShell,
@@ -27,6 +28,8 @@ export {
   openLightbox,
   closeLightbox,
   initFliers,
+  initCheckTrees,
+  syncCheckTree,
 };
 
 export function initAll(root = document, options = {}) {
@@ -37,6 +40,7 @@ export function initAll(root = document, options = {}) {
   initTabs(root);
   initLightbox(root);
   initFliers(root);
+  initCheckTrees(root);
   if (root.querySelector?.("[data-ls-toc]")) {
     initDocScroll(options.docScroll);
   }
@@ -59,6 +63,8 @@ if (typeof window !== "undefined") {
     openLightbox,
     closeLightbox,
     initFliers,
+    initCheckTrees,
+    syncCheckTree,
   };
 
   if (document.readyState === "loading") {
