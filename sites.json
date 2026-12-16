@@ -91,6 +91,16 @@
       "devPort": 4180,
       "theme": "sacpassport",
       "pilot": false
+    },
+    "festival": {
+      "label": "festival.cpalss.com",
+      "path": "~/Festivals Committee/Operations/Sites/festival",
+      "kind": "jekyll",
+      "vendorDir": "docs/vendor/lsds",
+      "lockFile": "lsds.lock.json",
+      "devPort": 8770,
+      "theme": "caphe",
+      "pilot": false
     }
   }
 }
