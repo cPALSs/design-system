@@ -60,7 +60,28 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    margin-bottom: 0.85rem;
+    /* Pull the row up and right so the close button sits in the card's top-right
+       corner (about 10px in) while the title stays vertically centered beside it. */
+    margin: -0.65rem -0.75rem 0.85rem 0;
+  }
+
+  .ls-dialog-header > :is(button, .ls-icon-btn):last-child {
+    flex: 0 0 auto;
+  }
+
+  /* Links: card text color with an accent underline. Brand red on a dark card is
+     hard to read, so dialogs never use --ls-primary for link text. */
+  :is(.ls-dialog, .ls-dialog-card) a:not([class*="ls-btn"]) {
+    --ls-dialog-link: var(--ls-dialog-fg);
+    color: var(--ls-dialog-link);
+    font-weight: 600;
+    text-decoration-line: underline;
+    text-decoration-color: var(--ls-brand-gold, var(--ls-primary));
+    text-underline-offset: 0.2em;
+  }
+
+  :is(.ls-dialog, .ls-dialog-card) a:not([class*="ls-btn"]):is(:hover, :focus-visible) {
+    color: var(--ls-brand-gold, var(--ls-primary));
   }
 
   .ls-dialog-title {

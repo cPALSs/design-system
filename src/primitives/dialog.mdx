@@ -37,3 +37,8 @@ Supports native `<dialog class="ls-dialog">` with `showModal()` (built-in Escape
 | `--ls-dialog-fg` | `var(--ls-card-foreground)` |
 | `--ls-dialog-border` | `var(--ls-border)` |
 | `--ls-dialog-width` | `28rem` (`26rem` on `.ls-dialog-card`) |
+
+## Layout and link rules (Bao 2026-12-22)
+
+- **Close button:** last item in `.ls-dialog-header`. The header pulls up and right so the × sits in the card's top-right corner, about 10px from each edge, with the title vertically centered beside it. Keep titles to one line where you can.
+- **Links:** dialog links use the card's text color with an accent underline (gold where the theme has `--ls-brand-gold`), never brand red text. Red links on a dark card are hard to read.
