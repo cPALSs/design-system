@@ -44,6 +44,8 @@ node tools/lsds.mjs sync eglny
 npm run status
 ```
 
+`sync` stops, before writing anything, if a target site's vendored files no longer match its `lsds.lock.json` (someone edited them in the site repo). Move those edits into `src/` first. If they are already there or not wanted, rerun with `--discard-site-edits`. `status` marks these sites `EDITED IN SITE`.
+
 ## Storybook gallery
 
 ```bash

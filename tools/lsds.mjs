@@ -860,9 +860,9 @@ async function runShots(args) {
   mkdirSync(shotsRoot, { recursive: true });
 
   const matrix = [
-    { theme: "eglny", scheme: "dark", label: "EGLNY Dark" },
-    { theme: "portal", scheme: "light", label: "Portal Light" },
-    { theme: "lss", scheme: "light", label: "LSS Paper" },
+    { theme: "vermillion", scheme: "dark", label: "EGLNY Dark" },
+    { theme: "caphe", scheme: "light", label: "Portal Light" },
+    { theme: "midtown", scheme: "light", label: "LSS Paper" },
   ];
   const langs = ["en", "vi"];
   const viewports = [
