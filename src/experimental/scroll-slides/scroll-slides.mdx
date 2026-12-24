@@ -1,0 +1,33 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as Stories from "./scroll-slides.stories.js";
+
+<Meta of={Stories} />
+
+# Scroll Slides
+
+Full-screen photo slides that hold in place and crossfade as the page scrolls. CSS only.
+
+<Canvas of={Stories.Slides} />
+
+```html
+<section class="ls-slides" style="--ls-slides-count:3" aria-label="Culture">
+  <div class="ls-slides-stage">
+    <figure class="ls-slide" style="--i:0">
+      <div class="ls-slide-media"><img src="…" alt="…" /></div>
+      <figcaption class="ls-slide-caption">
+        <p class="ls-slide-kicker">Culture</p>
+        <p class="ls-slide-title">Lion Dance</p>
+        <p class="ls-slide-detail">Saturday and Sunday</p>
+      </figcaption>
+      <div class="ls-slide-cta"><a class="ls-btn ls-btn--primary" href="…">Sign up</a></div>
+    </figure>
+  </div>
+</section>
+```
+
+- Set `--ls-slides-count` on the section and `--i` (from 0) on each slide.
+- Place it in a full-width container. No parent may have `overflow: hidden`, or the slides won't hold in place (`overflow: clip` is fine).
+- `--ls-slides-top` is the sticky nav's height (default `--ls-nav-height`). `--ls-slides-hold` is the scrolling spent on each slide.
+- `--ls-slide-focus` on a slide sets the photo's focal point, such as `60% 40%`.
+- Browsers without scroll timelines, and visitors with reduced motion, get the same slides stacked.
+- Site-specific art (EGLNY's lion feeding, karaoke) goes inside `.ls-slide-media` and stays in the site.

@@ -1,0 +1,25 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as Stories from "./sponsor-photo.stories.js";
+
+<Meta of={Stories} />
+
+# Sponsor Photo
+
+A festival photo with the sponsor's logo in a circle on its bottom edge and the tier beside it. Usually inside a carousel.
+
+<Canvas of={Stories.Row} />
+
+```html
+<article class="ls-sponsor-photo">
+  <button type="button" class="ls-sponsor-photo-media" data-ls-lightbox data-ls-lightbox-src="full.jpg" aria-label="View photo: …">
+    <img src="photo.jpg" alt="" />
+  </button>
+  <a class="ls-sponsor-badge" href="https://…" aria-label="Sponsor name"><img src="logo.png" alt="" /></a>
+  <p class="ls-sponsor-photo-tier">Silver Sponsor</p>
+</article>
+```
+
+- Plate color: `--ls-sponsor-card-bg` on the badge, with `ls-sponsor-badge--on-dark` for a dark plate.
+- `ls-sponsor-badge--cover` is for art already drawn as a circle. Other logos sit whole inside the plate.
+- `ls-sponsor-badge--name` shows the sponsor's name when there is no logo.
+- `--ls-sponsor-badge-ring` should match the surface behind the card.

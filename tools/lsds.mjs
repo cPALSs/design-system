@@ -6,7 +6,8 @@
  *   build [--watch]                   Build dist/ CSS, themes, and JS with esbuild
  *   dev [site...] [--storybook]       Watch DS + run live-overlaid dev servers
  *   check                             Run static guardrails (no hex/rgb, .ls-*, resets, stories+MDX)
- *   sync <site|--all>                 Vendor dist/ into site(s) + write lsds.lock.json (clean tree + check gate)
+ *   sync <site|--all>                 Vendor dist/ into site(s) + write lsds.lock.json (clean tree + check gate);
+ *                                     stops if a site's vendored files were edited, unless --discard-site-edits
  *   status                            Compare every site in sites.json against DS HEAD
  *   shots [--only <filter>]           Screenshot Storybook stories across themes, EN/VI, 375/1280 -> .shots/
  */
@@ -407,6 +408,17 @@ function stripFunctionalPseudo(sel, name) {
 
 /* ========================= SYNC ========================= */
 
+/** Vendored files whose contents no longer match the site's lsds.lock.json, i.e. edited in the site repo. */
+function editedVendorFiles(site) {
+  const lockPath = join(site.absPath, site.lockFile);
+  if (!existsSync(lockPath)) return [];
+  const { files = {} } = JSON.parse(readFileSync(lockPath, "utf8"));
+  return Object.keys(files).filter((rel) => {
+    const file = join(site.absPath, site.vendorDir, rel);
+    return existsSync(file) && sha256File(file) !== files[rel];
+  });
+}
+
 async function runSync(args) {
   const sites = loadSites();
   const targets = args.includes("--all")
@@ -438,6 +450,22 @@ async function runSync(args) {
     console.error(`Refusing to sync: lsds check failed with ${errors.length} error(s):`);
     for (const e of errors) console.error("  " + e);
     process.exit(1);
+  }
+
+  // Gate 3: never copy over edits made inside a site's vendored files (checked for every target first)
+  if (!args.includes("--discard-site-edits")) {
+    const edited = targets
+      .filter((id) => sites[id])
+      .map((id) => [id, editedVendorFiles(sites[id])])
+      .filter(([, files]) => files.length);
+    if (edited.length) {
+      console.error("Refusing to sync: these vendored LSDS files were edited in the site repo and would be overwritten:");
+      for (const [id, files] of edited) for (const f of files) console.error(`  ${id}: ${sites[id].vendorDir}/${f}`);
+      console.error(
+        "\nMove those edits into design-system/src first. If they are already there or not wanted, rerun with --discard-site-edits.",
+      );
+      process.exit(1);
+    }
   }
 
   // Fresh build
@@ -529,6 +557,8 @@ function runStatus() {
       const behind = git(`rev-list --count ${lock.commit}..HEAD`);
       state = behind ? `BEHIND (${behind} commit${behind === "1" ? "" : "s"})` : "DIVERGED";
     }
+    const edited = editedVendorFiles(site);
+    if (edited.length) state += ` + EDITED IN SITE (${edited.join(", ")})`;
     const expNote = lock.experimental?.length ? ` [exp: ${lock.experimental.join(",")}]` : "";
     console.log(
       `${site.id.padEnd(18)} ${site.kind.padEnd(7)} ${site.theme.padEnd(14)} ${(lock.shortCommit || "-").padEnd(10)} ${state}${expNote}`,

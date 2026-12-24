@@ -136,3 +136,21 @@ Close, Previous, and Next labels follow `<html lang>`. English and Vietnamese ar
 | `--ls-lightbox-pad` | `3.5rem` (space reserved for the close button) |
 
 Media chrome is always dark, in both light and dark schemes, so photos and video stay consistent across themes. The `--ls-media-*` tokens live in each theme file for that reason.
+
+## Site options
+
+Call `configureLightbox()` once. Everything is off by default.
+
+```js
+LSDS.configureLightbox({
+  preview: true, // open on the page's thumbnail, then swap in the sharper file
+  viewSrc: (full) => full.replace(/\.jpg$/, "-view.webp"), // screen-size file; the full one loads on zoom
+  viewWidth: (full) => 1200, // that file's pixel width, so the preview is sized before it arrives
+  upscale: true, // fill the screen with small media too
+  autoplay: true, // start videos muted
+});
+```
+
+- Use `preview` only when thumbnail files are uncropped. A cropped file would jump to a new shape.
+- A spinner shows over the picture if a file takes longer than 160ms.
+- A video opened from a thumbnail zooms its still first, then the player takes over.

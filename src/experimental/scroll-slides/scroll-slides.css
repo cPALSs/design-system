@@ -1,0 +1,222 @@
+/* EXPERIMENTAL: scroll-slides — full-screen photo slides that hold in place and crossfade as the page scrolls.
+   CSS only. Browsers without scroll timelines, and reduced motion, get the same slides stacked. */
+
+@layer lsds.experimental {
+  .ls-slides {
+    /* Set on the element: --ls-slides-count (number of slides); on each slide: --i (0, 1, 2 …). */
+    --ls-slides-count: 1;
+    --ls-slides-bg: var(--ls-media-video-bg);
+    --ls-slides-fg: var(--ls-media-fg);
+    --ls-slides-scrim: color-mix(in srgb, var(--ls-slides-bg) 60%, transparent);
+    --ls-slides-hold: 75svh; /* scrolling spent on each slide */
+    --ls-slides-zoom: 1.05;
+    --ls-slides-top: var(--ls-nav-height); /* height of the sticky nav above the stage */
+  }
+
+  .ls-slides-stage {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--ls-slides-bg);
+  }
+
+  .ls-slide {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    margin: 0;
+    background: var(--ls-slides-bg);
+    color: var(--ls-slides-fg);
+  }
+
+  @media (min-width: 720px) {
+    .ls-slide {
+      aspect-ratio: 16 / 9;
+    }
+  }
+
+  .ls-slide-media {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .ls-slide-media :where(img, video) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--ls-slide-focus, center);
+  }
+
+  /* Shade behind the caption. */
+  .ls-slide::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    height: 46%;
+    pointer-events: none;
+    background: linear-gradient(to bottom, var(--ls-slides-scrim), transparent);
+  }
+
+  .ls-slide-caption {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.18rem;
+    padding: 1.25rem 1.25rem 0;
+    text-align: center;
+  }
+
+  .ls-slide-kicker,
+  .ls-slide-title,
+  .ls-slide-detail {
+    margin: 0;
+    font-family: var(--ls-font-display);
+    color: var(--ls-slides-fg);
+    text-shadow:
+      0 1px 2px color-mix(in srgb, var(--ls-slides-bg) 85%, transparent),
+      0 2px 14px color-mix(in srgb, var(--ls-slides-bg) 55%, transparent);
+    text-wrap: balance;
+  }
+
+  .ls-slide-kicker {
+    font-size: calc(0.8rem * var(--ls-font-display-scale));
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .ls-slide-title {
+    font-size: clamp(1.9rem, 6.5vw, 3.4rem);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .ls-slide-detail {
+    font-size: calc(0.95rem * var(--ls-font-display-scale));
+    font-weight: 600;
+  }
+
+  .ls-slide-cta {
+    position: absolute;
+    inset: auto 0 1.35rem;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .ls-slides {
+        /* lvh is the screen with the phone toolbar hidden, so the page never changes height mid-scroll. */
+        height: calc(100lvh - var(--ls-slides-top) + var(--ls-slides-count) * var(--ls-slides-hold));
+        view-timeline: --ls-slides block;
+      }
+
+      .ls-slides-stage {
+        position: sticky;
+        top: var(--ls-slides-top);
+        height: calc(max(100lvh, 100dvh) - var(--ls-slides-top));
+      }
+
+      .ls-slide {
+        position: absolute;
+        inset: 0;
+        z-index: calc(var(--i) + 1);
+        aspect-ratio: auto;
+        /* Stacked slides must not catch taps meant for the one showing. */
+        pointer-events: none;
+      }
+
+      .ls-slide:not(:first-child) {
+        animation: ls-slide-in linear both;
+        animation-timeline: --ls-slides;
+        animation-range: contain calc((var(--i) / var(--ls-slides-count) - 0.09) * 100%)
+          contain calc(var(--i) * 100% / var(--ls-slides-count));
+      }
+
+      .ls-slide-media {
+        animation: ls-slide-zoom linear both;
+        animation-timeline: --ls-slides;
+        animation-range: contain calc(var(--i) * 100% / var(--ls-slides-count))
+          contain calc(((var(--i) + 1) / var(--ls-slides-count) - 0.09) * 100%);
+      }
+
+      /* The phone toolbar covers the foot of the stage while it shows. */
+      .ls-slide-cta {
+        bottom: calc(1.35rem + max(0px, 100lvh - 100dvh));
+        pointer-events: auto;
+      }
+
+      /* A button is only there while its own slide is: never tappable or focusable while invisible. */
+      .ls-slide:not(:first-child) .ls-slide-cta {
+        animation: ls-slide-cta-in linear backwards;
+        animation-timeline: --ls-slides;
+        animation-range: contain calc((var(--i) / var(--ls-slides-count) - 0.09) * 100%)
+          contain calc(var(--i) * 100% / var(--ls-slides-count));
+      }
+
+      .ls-slide:first-child:not(:last-child) .ls-slide-cta {
+        animation: ls-slide-cta-out linear forwards;
+        animation-timeline: --ls-slides;
+        animation-range: contain calc(((var(--i) + 1) / var(--ls-slides-count) - 0.09) * 100%)
+          contain calc((var(--i) + 1) * 100% / var(--ls-slides-count));
+      }
+
+      .ls-slide:not(:first-child):not(:last-child) .ls-slide-cta {
+        animation:
+          ls-slide-cta-in linear backwards,
+          ls-slide-cta-out linear forwards;
+        animation-timeline: --ls-slides, --ls-slides;
+        animation-range:
+          contain calc((var(--i) / var(--ls-slides-count) - 0.09) * 100%)
+            contain calc(var(--i) * 100% / var(--ls-slides-count)),
+          contain calc(((var(--i) + 1) / var(--ls-slides-count) - 0.09) * 100%)
+            contain calc((var(--i) + 1) * 100% / var(--ls-slides-count));
+      }
+    }
+  }
+
+  @keyframes ls-slide-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes ls-slide-zoom {
+    from {
+      transform: scale(1);
+    }
+    to {
+      transform: scale(var(--ls-slides-zoom));
+    }
+  }
+
+  @keyframes ls-slide-cta-in {
+    from {
+      visibility: hidden;
+    }
+    to {
+      visibility: visible;
+    }
+  }
+
+  @keyframes ls-slide-cta-out {
+    from {
+      visibility: visible;
+    }
+    to {
+      visibility: hidden;
+    }
+  }
+}

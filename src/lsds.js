@@ -10,9 +10,10 @@ import { initLangSwitch } from "./patterns/lang-switch/lang-switch.js";
 import { initSheets } from "./experimental/sheet/sheet.js";
 import { initTocDrawer } from "./experimental/toc-drawer/toc-drawer.js";
 import { initTabs } from "./experimental/tabs/tabs.js";
-import { initLightbox, openLightbox, closeLightbox } from "./experimental/lightbox/lightbox.js";
+import { initLightbox, configureLightbox, openLightbox, closeLightbox } from "./experimental/lightbox/lightbox.js";
 import { initFliers } from "./experimental/flier/flier.js";
 import { initCheckTrees, syncCheckTree } from "./experimental/check-tree/check-tree.js";
+import { initCarousels } from "./experimental/carousel/carousel.js";
 
 export {
   initNavShell,
@@ -25,11 +26,13 @@ export {
   initTocDrawer,
   initTabs,
   initLightbox,
+  configureLightbox,
   openLightbox,
   closeLightbox,
   initFliers,
   initCheckTrees,
   syncCheckTree,
+  initCarousels,
 };
 
 export function initAll(root = document, options = {}) {
@@ -41,6 +44,7 @@ export function initAll(root = document, options = {}) {
   initLightbox(root);
   initFliers(root);
   initCheckTrees(root);
+  initCarousels(root);
   if (root.querySelector?.("[data-ls-toc]")) {
     initDocScroll(options.docScroll);
   }
@@ -60,11 +64,13 @@ if (typeof window !== "undefined") {
     initTocDrawer,
     initTabs,
     initLightbox,
+  configureLightbox,
     openLightbox,
     closeLightbox,
     initFliers,
     initCheckTrees,
     syncCheckTree,
+    initCarousels,
   };
 
   if (document.readyState === "loading") {

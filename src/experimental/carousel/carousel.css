@@ -1,0 +1,165 @@
+/* EXPERIMENTAL: carousel — a native scroll row with arrows and dots. Works as a plain swipe row without JS. */
+
+@layer lsds.experimental {
+  .ls-carousel {
+    --ls-carousel-item: min(76vw, 19rem);
+    --ls-carousel-gap: 1rem;
+    --ls-carousel-pad: 0px;
+
+    min-width: 0;
+  }
+
+  .ls-carousel-track {
+    position: relative;
+    display: flex;
+    gap: var(--ls-carousel-gap);
+    margin: 0;
+    padding: 0.25rem var(--ls-carousel-pad) 1.25rem;
+    list-style: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--ls-carousel-pad);
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .ls-carousel-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ls-carousel-track:focus-visible {
+    outline: 2px solid var(--ls-ring);
+    outline-offset: -2px;
+  }
+
+  .ls-carousel-item {
+    flex: 0 0 var(--ls-carousel-item);
+    min-width: 0;
+    margin: 0;
+    scroll-snap-align: start;
+  }
+
+  /* One at a time: videos, wide photos. */
+  .ls-carousel--single {
+    --ls-carousel-item: 100%;
+  }
+
+  .ls-carousel--single .ls-carousel-item {
+    scroll-snap-stop: always;
+  }
+
+  /* Everything fits: center the row, no controls. */
+  .ls-carousel.ls-is-static .ls-carousel-track {
+    justify-content: center;
+  }
+
+  .ls-carousel.ls-is-static .ls-carousel-controls {
+    display: none;
+  }
+
+  .ls-carousel-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  .ls-carousel-arrow {
+    display: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--ls-foreground) 12%, transparent);
+    color: var(--ls-foreground);
+    cursor: pointer;
+    transition:
+      background var(--ls-duration-fast),
+      opacity var(--ls-duration-fast);
+  }
+
+  .ls-carousel-arrow:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--ls-foreground) 20%, transparent);
+  }
+
+  .ls-carousel-arrow:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .ls-carousel-arrow:focus-visible,
+  .ls-carousel-dot:focus-visible {
+    outline: 2px solid var(--ls-ring);
+    outline-offset: 2px;
+  }
+
+  .ls-carousel-arrow svg {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  /* Touch screens swipe. One-at-a-time rows keep their arrows, because an embedded player swallows swipes. */
+  .ls-carousel--single .ls-carousel-arrow {
+    display: grid;
+  }
+
+  @media (hover: hover) and (min-width: 720px) {
+    .ls-carousel-arrow {
+      display: grid;
+    }
+  }
+
+  .ls-carousel-dots {
+    display: flex;
+    gap: 0.55rem;
+    padding: 0.6rem 0.95rem;
+    border-radius: var(--ls-radius-pill);
+    background: color-mix(in srgb, var(--ls-foreground) 10%, transparent);
+  }
+
+  .ls-carousel-dot {
+    position: relative;
+    width: 0.5rem;
+    height: 0.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ls-radius-pill);
+    background: color-mix(in srgb, var(--ls-foreground) 45%, transparent);
+    cursor: pointer;
+    transition:
+      width var(--ls-duration-base) var(--ls-ease),
+      background var(--ls-duration-base);
+  }
+
+  /* Larger tap area than the dot itself. */
+  .ls-carousel-dot::after {
+    content: "";
+    position: absolute;
+    inset: -0.6rem -0.3rem;
+  }
+
+  .ls-carousel-dot[aria-current="true"] {
+    width: 1.5rem;
+    background: var(--ls-foreground);
+  }
+
+  .ls-carousel-progress {
+    width: min(12rem, 50vw);
+    height: 0.25rem;
+    overflow: hidden;
+    border-radius: var(--ls-radius-pill);
+    background: color-mix(in srgb, var(--ls-foreground) 15%, transparent);
+  }
+
+  .ls-carousel-progress-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--ls-foreground);
+    transform: scaleX(max(0.08, var(--ls-carousel-progress, 0)));
+    transform-origin: left;
+  }
+}

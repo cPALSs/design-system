@@ -30,3 +30,6 @@
 @import "./experimental/lightbox/lightbox.css";
 @import "./experimental/flier/flier.css";
 @import "./experimental/check-tree/check-tree.css";
+@import "./experimental/carousel/carousel.css";
+@import "./experimental/scroll-slides/scroll-slides.css";
+@import "./experimental/sponsor-photo/sponsor-photo.css";

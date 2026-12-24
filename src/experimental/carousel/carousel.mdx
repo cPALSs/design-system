@@ -1,0 +1,26 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as Stories from "./carousel.stories.js";
+
+<Meta of={Stories} />
+
+# Carousel
+
+A swipeable row with arrows and dots. The row is native scrolling, so it works without JS; the script adds the controls.
+
+<Canvas of={Stories.Cards} />
+
+```html
+<div class="ls-carousel" data-ls-carousel>
+  <ul class="ls-carousel-track" aria-label="Festival highlights">
+    <li class="ls-carousel-item" data-ls-carousel-label="Lion dance">…</li>
+  </ul>
+</div>
+```
+
+- **8 items or fewer** get dots. More get a progress bar. When everything fits, the controls hide.
+- **Item width:** `--ls-carousel-item` (default `min(76vw, 19rem)`). Gap: `--ls-carousel-gap`. Side padding: `--ls-carousel-pad`.
+- **One at a time:** add `ls-carousel--single` for videos and wide photos. Its arrows show on phones too, because a video player swallows swipes.
+- **Following along:** the root fires `ls:carousel-change` with `{ index, item, total }`. Use it to update a caption or stop a video.
+- **Items added later:** call `initCarousels(root)` after they are in the page.
+
+<Canvas of={Stories.Single} />

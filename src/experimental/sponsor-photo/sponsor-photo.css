@@ -1,0 +1,116 @@
+/* EXPERIMENTAL: sponsor-photo — a festival photo with the sponsor's logo in a circle on its bottom edge. */
+
+@layer lsds.experimental {
+  .ls-sponsor-photo {
+    --ls-sponsor-photo-aspect: 1;
+    --ls-sponsor-photo-radius: 1.1rem;
+    --ls-sponsor-badge-size: 5.5rem;
+    --ls-sponsor-badge-ring: var(--ls-background); /* match the surface behind the card */
+
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .ls-sponsor-photo-media {
+    grid-column: 1 / -1;
+    display: block;
+    width: 100%;
+    aspect-ratio: var(--ls-sponsor-photo-aspect);
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--ls-sponsor-photo-radius);
+    background: var(--ls-muted);
+  }
+
+  .ls-sponsor-photo-media:is(a, button) {
+    cursor: zoom-in;
+  }
+
+  .ls-sponsor-photo-media:focus-visible {
+    outline: 2px solid var(--ls-ring);
+    outline-offset: 2px;
+  }
+
+  .ls-sponsor-photo-media :where(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 500ms var(--ls-ease);
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .ls-sponsor-photo-media:is(a, button):hover :where(img) {
+      transform: scale(1.04);
+    }
+  }
+
+  .ls-sponsor-badge {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: var(--ls-sponsor-badge-size);
+    aspect-ratio: 1;
+    margin: calc(var(--ls-sponsor-badge-size) * -0.375) 0 6px 1.1rem;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--ls-sponsor-card-bg, var(--ls-sponsor-bg));
+    box-shadow:
+      0 0 0 3px var(--ls-sponsor-badge-ring),
+      var(--ls-shadow-md);
+    color: var(--ls-sponsor-fg);
+    font-family: var(--ls-font-display);
+    font-size: 0.74rem;
+    font-weight: 700;
+    line-height: 1.1;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  /* A square inside a circle is about 71% of its width, so the whole logo stays on the plate. */
+  .ls-sponsor-badge :where(img) {
+    display: block;
+    width: 70%;
+    height: 70%;
+    object-fit: contain;
+  }
+
+  /* Art already drawn for a circle. */
+  .ls-sponsor-badge--cover :where(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* No logo yet: the name, in text. */
+  .ls-sponsor-badge--name {
+    padding: 0.6rem;
+  }
+
+  .ls-sponsor-badge--on-dark {
+    color: var(--ls-sponsor-dark-fg);
+  }
+
+  .ls-sponsor-badge:is(a):hover {
+    --ls-sponsor-badge-ring: var(--ls-ring);
+  }
+
+  .ls-sponsor-badge:focus-visible {
+    outline: 2px solid var(--ls-ring);
+    outline-offset: 4px;
+  }
+
+  .ls-sponsor-photo-tier {
+    margin: 0;
+    padding: 0.45rem 0 0 0.75rem;
+    color: var(--ls-muted-foreground);
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+}

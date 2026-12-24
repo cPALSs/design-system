@@ -77,7 +77,45 @@
   }
 
   .ls-lightbox-video {
+    width: auto;
+    height: auto;
     background: var(--ls-media-video-bg);
+  }
+
+  /* Spinner over the picture while the sharper file loads (appears only after 160ms). */
+  .ls-lightbox-loading {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+
+  .ls-lightbox-spinner {
+    box-sizing: content-box;
+    width: 1.35rem;
+    height: 1.35rem;
+    padding: 0.55rem;
+    border: 2px solid color-mix(in srgb, var(--ls-lightbox-fg) 32%, transparent);
+    border-top-color: var(--ls-lightbox-fg);
+    border-radius: 50%;
+    background: var(--ls-lightbox-bg);
+    background-clip: padding-box;
+    animation: ls-lightbox-spin 0.7s linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ls-lightbox-spinner {
+      animation: none;
+      border-top-color: color-mix(in srgb, var(--ls-lightbox-fg) 32%, transparent);
+    }
+  }
+
+  @keyframes ls-lightbox-spin {
+    to {
+      transform: rotate(360deg);
+    }
   }
 
   .ls-lightbox-youtube {

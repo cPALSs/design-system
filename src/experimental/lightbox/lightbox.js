@@ -22,6 +22,20 @@
 const DIALOG_ID = "ls-lightbox";
 const bound = new WeakSet();
 let hooks = { renderChrome: null };
+
+/**
+ * Site options, all off by default. Set once with configureLightbox():
+ *   preview   open on the thumbnail already on the page, then swap in the sharper file.
+ *             Only for uncropped thumbnail files: a cropped one would jump to a new shape.
+ *   viewSrc   (fullSrc) => screen-size file to show; the full file loads only on zoom.
+ *   viewWidth (fullSrc) => pixel width of that file, so the preview is sized before it arrives.
+ *   upscale   grow media smaller than the screen to fill it.
+ *   autoplay  start videos muted.
+ */
+const config = { preview: false, viewSrc: null, viewWidth: null, upscale: false, autoplay: false };
+export function configureLightbox(options = {}) {
+  for (const key of Object.keys(config)) if (key in options) config[key] = options[key];
+}
 let ui = null;
 
 const LABELS = {
@@ -33,6 +47,7 @@ const LABELS = {
     zoomIn: "Zoom in",
     zoomOut: "Zoom out",
     zoomReset: "Reset zoom",
+    loading: "Loading image",
   },
   vi: {
     close: "Đóng",
@@ -42,6 +57,7 @@ const LABELS = {
     zoomIn: "Phóng to",
     zoomOut: "Thu nhỏ",
     zoomReset: "Đặt lại thu phóng",
+    loading: "Đang tải hình",
   },
 };
 
@@ -76,6 +92,10 @@ function build(labels) {
   dialog.innerHTML = `
     <div class="ls-lightbox-stage">
       <img class="ls-lightbox-img" alt="" hidden />
+      <div class="ls-lightbox-loading" hidden>
+        <span class="ls-lightbox-spinner" aria-hidden="true"></span>
+        <span class="ls-sr-only ls-lightbox-loading-label"></span>
+      </div>
       <video class="ls-lightbox-video" controls playsinline preload="metadata" hidden></video>
       <iframe class="ls-lightbox-youtube" hidden allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title=""></iframe>
       <button type="button" class="ls-lightbox-nav ls-lightbox-prev" hidden>${ICON_PREV}</button>
@@ -104,6 +124,7 @@ function build(labels) {
     dialog,
     stage: q(".ls-lightbox-stage"),
     img: q(".ls-lightbox-img"),
+    loading: q(".ls-lightbox-loading"),
     video: q(".ls-lightbox-video"),
     youtube: q(".ls-lightbox-youtube"),
     prev: q(".ls-lightbox-prev"),
@@ -118,7 +139,14 @@ function build(labels) {
     close: q(".ls-lightbox-close"),
     zoom: { scale: 1, tx: 0, ty: 0 },
     session: null,
+    viewSize: null,
+    videoSize: null,
+    videoToken: "",
+    loadingTimer: 0,
   };
+  window.addEventListener("resize", () => {
+    if (parts.dialog.open) sizeLightboxPreview(parts);
+  });
 
   parts.close.addEventListener("click", () => requestClose(parts));
   parts.prev.addEventListener("click", () => step(parts, -1));
@@ -276,6 +304,7 @@ function applyLabels(parts, labels) {
   parts.zoomIn.setAttribute("aria-label", labels.zoomIn);
   parts.zoomOut.setAttribute("aria-label", labels.zoomOut);
   parts.zoomReset.setAttribute("aria-label", labels.zoomReset);
+  parts.loading.querySelector(".ls-lightbox-loading-label").textContent = labels.loading || LABELS.en.loading;
 }
 
 function applyZoom(parts) {
@@ -287,6 +316,7 @@ function applyZoom(parts) {
   parts.zoomOut.disabled = scale <= 1;
   parts.zoomReset.disabled = !zoomed;
   parts.zoomIn.disabled = scale >= 4;
+  if (zoomed) loadLightboxFull(parts);
 }
 
 function setZoom(parts, nextScale) {
@@ -324,20 +354,64 @@ function render(parts) {
   const isYoutube = !isVideo && Boolean(ytId);
   const isImage = !isVideo && !isYoutube;
 
-  parts.img.hidden = !isImage;
+  // A video opened from a thumbnail zooms its still first; the player takes over when that ends.
+  const deferVideo = Boolean(parts.deferVideo && isVideo);
+
+  parts.img.hidden = !(isImage || deferVideo);
   parts.zoomGroup.hidden = !isImage;
+  parts.img.classList.remove("ls-is-preview", "ls-is-full");
+  clearLightboxPreviewSize(parts);
+  setLightboxLoading(parts, false);
+  parts.fullSrc = "";
+  parts.viewSize = null;
   resetZoom(parts);
-  if (isImage) {
-    parts.img.src = item.src || "";
+  if (isImage || deferVideo) {
+    const fullSrc = deferVideo ? item.poster || item.src || "" : item.src || "";
+    const viewSrc = deferVideo ? fullSrc : viewSrcFor(fullSrc);
+    const previewSrc = config.preview ? previewSrcFor(item, parts.session.trigger, fullSrc, viewSrc) : "";
+    const upgrading = !deferVideo && Boolean(previewSrc && viewSrc && previewSrc !== viewSrc);
+    parts.fullSrc = fullSrc;
+    parts.viewSize =
+      cachedNaturalSize(viewSrc) || viewSizeFromMeta(fullSrc, previewAspect(item, parts.session.trigger, fullSrc));
+    parts.img.classList.toggle("ls-is-preview", upgrading);
+    parts.img.src = previewSrc || viewSrc || fullSrc;
     parts.img.alt = item.alt || "";
+    sizeLightboxPreview(parts);
+    const onSettled = () => {
+      if (parts.fullSrc !== fullSrc) return;
+      if (!upgrading) setLightboxLoading(parts, false);
+      if (!parts.viewSize) {
+        parts.viewSize = viewSizeFromMeta(fullSrc, { width: parts.img.naturalWidth, height: parts.img.naturalHeight });
+      }
+      sizeLightboxPreview(parts);
+    };
+    const ready = parts.img.complete;
+    if (upgrading) {
+      upgradeLightboxImage(parts, viewSrc);
+    } else {
+      parts.img.classList.add("ls-is-full");
+      if (!ready) setLightboxLoading(parts, true);
+    }
+    if (ready) onSettled();
+    else {
+      parts.img.addEventListener("load", onSettled, { once: true });
+      parts.img.addEventListener("error", onSettled, { once: true });
+    }
   } else {
     parts.img.removeAttribute("src");
   }
 
-  parts.video.hidden = !isVideo;
+  parts.video.hidden = !isVideo || deferVideo;
+  parts.videoSize = null;
+  parts.videoToken = "";
   if (isVideo) {
+    parts.video.muted = config.autoplay;
+    parts.video.defaultMuted = config.autoplay;
+    parts.video.preload = config.autoplay ? "auto" : "metadata";
     parts.video.src = item.video;
     if (item.poster) parts.video.poster = item.poster;
+    bindLightboxVideoSize(parts, item);
+    if (!deferVideo) autoplayVideo(parts);
   }
 
   parts.youtube.hidden = !isYoutube;
@@ -368,14 +442,26 @@ function render(parts) {
 function step(parts, delta) {
   const s = parts.session;
   if (!s || s.items.length < 2) return;
+  parts.deferVideo = false;
+  clearAnims(parts.anims);
+  parts.anims = null;
+  parts.img.style.visibility = "";
+  showThumb(parts);
   s.index = (s.index + delta + s.items.length) % s.items.length;
   render(parts);
 }
 
 function onClose(parts) {
   showThumb(parts);
+  parts.deferVideo = false;
   parts.closing = false;
   stopMedia(parts);
+  setLightboxLoading(parts, false);
+  clearLightboxPreviewSize(parts);
+  parts.fullSrc = "";
+  parts.viewSize = null;
+  parts.videoSize = null;
+  parts.videoToken = "";
   resetZoom(parts);
   document.documentElement.classList.remove("ls-lightbox-open");
   const session = parts.session;
@@ -393,16 +479,20 @@ export function openLightbox(items, index = 0, options = {}) {
   if (!list.length) return;
   const labels = options.labels || labelsFor();
   const parts = ensure(labels);
+  const wasOpen = parts.dialog.open;
+  const start = Math.min(Math.max(0, index), list.length - 1);
+  const first = list[start];
+  parts.deferVideo = !wasOpen && Boolean(first.video && (first.poster || first.src) && options.trigger);
   parts.session = {
     items: list,
-    index: Math.min(Math.max(0, index), list.length - 1),
+    index: start,
     renderChrome: typeof options.renderChrome === "function" ? options.renderChrome : null,
     trigger: options.trigger || null,
   };
   render(parts);
   document.documentElement.classList.add("ls-lightbox-open");
-  const wasOpen = parts.dialog.open;
   if (!wasOpen) parts.dialog.showModal();
+  sizeLightboxPreview(parts);
   parts.close.focus({ preventScroll: true });
   if (!wasOpen) zoomIn(parts);
 }
@@ -515,15 +605,33 @@ function whenLoaded(img, ms) {
     img.addEventListener("error", onErr);
   });
 }
+function autoplayVideo(parts) {
+  if (!config.autoplay) return;
+  const play = parts.video.play();
+  if (play && typeof play.catch === "function") play.catch(() => {});
+}
+function finishVideoIntro(parts, session) {
+  if (!parts.deferVideo || parts.closing || parts.session !== session) return;
+  parts.deferVideo = false;
+  parts.img.hidden = true;
+  parts.img.style.visibility = "";
+  clearLightboxMediaSize(parts.img);
+  setLightboxLoading(parts, false);
+  parts.video.hidden = false;
+  sizeLightboxPreview(parts);
+  autoplayVideo(parts);
+}
 async function zoomIn(parts) {
   const session = parts.session;
   if (!session) return;
   if (reducedMotion()) {
+    finishVideoIntro(parts, session);
     parts.anims = fade(parts, 0, 1, FADE_MS);
     return;
   }
   const thumb = parts.img.hidden ? null : thumbFor(session.trigger);
   if (!thumb) {
+    finishVideoIntro(parts, session);
     parts.anims = fade(parts, 0, 1, FADE_MS);
     return;
   }
@@ -531,11 +639,13 @@ async function zoomIn(parts) {
   hideThumb(parts, thumb);
   parts.anims = fadeChrome(parts, 0, 1, ZOOM_MS);
   const loaded = await whenLoaded(parts.img, LOAD_WAIT_MS);
-  if (parts.session !== session) return;
+  if (parts.session !== session || parts.closing) return;
+  sizeLightboxPreview(parts);
   parts.img.style.visibility = "";
   const frames = loaded ? flipKeyframes(parts, thumb) : null;
   if (!frames) {
     showThumb(parts);
+    finishVideoIntro(parts, session);
     parts.anims.push(parts.stage.animate({ opacity: [0, 1] }, { duration: FADE_MS, easing: "ease-out" }));
     return;
   }
@@ -545,7 +655,10 @@ async function zoomIn(parts) {
   parts.anims.push(anim);
   anim.finished.catch(() => {}).finally(() => {
     parts.img.style.transition = prevTransition;
-    if (parts.session === session && !parts.closing) showThumb(parts);
+    if (parts.session === session && !parts.closing) {
+      showThumb(parts);
+      finishVideoIntro(parts, session);
+    }
   });
 }
 function requestClose(parts) {
@@ -583,15 +696,196 @@ function requestClose(parts) {
 // Start fetching the full image as soon as a pointer or focus lands on a trigger,
 // so the zoom rarely waits on the network.
 const prefetched = new Set();
+function viewSrcFor(fullSrc) {
+  if (!fullSrc) return "";
+  return config.viewSrc?.(fullSrc) || fullSrc;
+}
 function prefetch(event, root) {
   const trigger = event.target.closest?.("[data-ls-lightbox]");
   if (!trigger || !root.contains(trigger)) return;
   const item = itemFromTrigger(trigger);
-  if (!item?.src || item.video || item.youtube || prefetched.has(item.src)) return;
-  prefetched.add(item.src);
+  if (!item?.src || item.video || item.youtube) return;
+  const viewSrc = viewSrcFor(item.src);
+  if (!viewSrc || prefetched.has(viewSrc)) return;
+  prefetched.add(viewSrc);
   const img = new Image();
   img.decoding = "async";
-  img.src = item.src;
+  img.src = viewSrc;
+}
+function triggerMatchesItem(trigger, fullSrc) {
+  const triggerSrc = trigger?.dataset?.lsLightboxSrc || "";
+  return !triggerSrc || !fullSrc || triggerSrc === fullSrc;
+}
+function previewSrcFor(item, trigger, fullSrc, viewSrc) {
+  if (item?.thumb && item.thumb !== fullSrc && item.thumb !== viewSrc) return item.thumb;
+  if (!triggerMatchesItem(trigger, fullSrc)) return "";
+  const img = trigger?.querySelector?.("img");
+  const shown = img?.currentSrc || img?.getAttribute("src") || "";
+  if (shown && shown !== fullSrc && shown !== viewSrc) return shown;
+  if (shown && shown !== fullSrc) return shown;
+  return "";
+}
+function previewAspect(item, trigger, fullSrc) {
+  if (triggerMatchesItem(trigger, fullSrc)) {
+    const img = trigger?.querySelector?.("img");
+    if (img?.naturalWidth && img?.naturalHeight) return { width: img.naturalWidth, height: img.naturalHeight };
+  }
+  return null;
+}
+function cachedNaturalSize(src) {
+  if (!src) return null;
+  const probe = new Image();
+  probe.src = src;
+  if (probe.complete && probe.naturalWidth && probe.naturalHeight) {
+    return { width: probe.naturalWidth, height: probe.naturalHeight };
+  }
+  return null;
+}
+function viewSizeFromMeta(fullSrc, aspect) {
+  const viewW = config.viewWidth?.(fullSrc);
+  if (!viewW || !aspect?.width || !aspect?.height) return null;
+  return { width: viewW, height: viewW * aspect.height / aspect.width };
+}
+function lightboxStageBox(stage) {
+  const cs = getComputedStyle(stage);
+  const width = stage.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+  const height = stage.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+  return { width: Math.max(1, width), height: Math.max(1, height) };
+}
+function fitLightboxSize(nw, nh, box) {
+  if (!nw || !nh) return null;
+  const scale = Math.min(box.width / nw, box.height / nh, config.upscale ? Infinity : 1);
+  return { width: nw * scale, height: nh * scale };
+}
+function clearLightboxMediaSize(el) {
+  if (!el) return;
+  el.style.width = "";
+  el.style.height = "";
+}
+function clearLightboxPreviewSize(parts) {
+  clearLightboxMediaSize(parts.img);
+  clearLightboxMediaSize(parts.video);
+}
+function applyLightboxMediaSize(el, nw, nh, stage) {
+  if (!el || !nw || !nh) return;
+  const box = lightboxStageBox(stage);
+  if (box.width < 32 || box.height < 32) return;
+  const fitted = fitLightboxSize(nw, nh, box);
+  if (!fitted) return;
+  el.style.width = `${fitted.width}px`;
+  el.style.height = `${fitted.height}px`;
+}
+function sizeLightboxPreview(parts) {
+  const img = parts.img;
+  if (img && !img.hidden) {
+    const previewW = img.naturalWidth;
+    const previewH = img.naturalHeight;
+    const target = parts.viewSize || (previewW && previewH ? { width: previewW, height: previewH } : null);
+    if (target) applyLightboxMediaSize(img, target.width, target.height, parts.stage);
+  } else {
+    clearLightboxMediaSize(img);
+  }
+  const video = parts.video;
+  if (video && !video.hidden) {
+    const nw = video.videoWidth || parts.videoSize?.width;
+    const nh = video.videoHeight || parts.videoSize?.height;
+    if (nw && nh) applyLightboxMediaSize(video, nw, nh, parts.stage);
+  } else {
+    clearLightboxMediaSize(video);
+  }
+}
+function bindLightboxVideoSize(parts, item) {
+  const session = parts.session;
+  const video = parts.video;
+  const token = item.video || "";
+  parts.videoToken = token;
+  const applyVideoSize = () => {
+    if (parts.session !== session || parts.videoToken !== token) return;
+    if (video.videoWidth && video.videoHeight) {
+      parts.videoSize = { width: video.videoWidth, height: video.videoHeight };
+      if (!video.hidden) sizeLightboxPreview(parts);
+    }
+  };
+  video.addEventListener("loadedmetadata", applyVideoSize, { once: true });
+  if (video.readyState >= 1) applyVideoSize();
+  const posterSrc = item.poster || item.src || "";
+  if (!posterSrc) return;
+  const poster = new Image();
+  const applyPoster = () => {
+    if (parts.session !== session || parts.videoToken !== token) return;
+    if (video.videoWidth && video.videoHeight) return;
+    if (poster.naturalWidth && poster.naturalHeight) {
+      parts.videoSize = { width: poster.naturalWidth, height: poster.naturalHeight };
+      if (!video.hidden) sizeLightboxPreview(parts);
+    }
+  };
+  poster.addEventListener("load", applyPoster, { once: true });
+  poster.src = posterSrc;
+  if (poster.complete) applyPoster();
+}
+function setLightboxLoading(parts, loading) {
+  if (!parts.loading) return;
+  clearTimeout(parts.loadingTimer);
+  parts.loadingTimer = 0;
+  if (!loading) {
+    parts.loading.hidden = true;
+    parts.dialog.removeAttribute("aria-busy");
+    parts.stage.classList.remove("ls-is-loading");
+    return;
+  }
+  parts.dialog.setAttribute("aria-busy", "true");
+  parts.stage.classList.add("ls-is-loading");
+  parts.loadingTimer = setTimeout(() => {
+    if (parts.dialog.getAttribute("aria-busy") === "true") parts.loading.hidden = false;
+  }, 160);
+}
+function finishLightboxUpgrade(parts) {
+  parts.img.classList.remove("ls-is-preview");
+  parts.img.classList.add("ls-is-full");
+  if (parts.img.naturalWidth && parts.img.naturalHeight) {
+    parts.viewSize = { width: parts.img.naturalWidth, height: parts.img.naturalHeight };
+  }
+  sizeLightboxPreview(parts);
+  setLightboxLoading(parts, false);
+}
+function upgradeLightboxImage(parts, nextSrc) {
+  const session = parts.session;
+  const token = parts.fullSrc;
+  if (!nextSrc) return;
+  setLightboxLoading(parts, true);
+  const loader = new Image();
+  loader.decoding = "async";
+  const apply = () => {
+    if (parts.session !== session || parts.fullSrc !== token) return;
+    if (loader.naturalWidth && loader.naturalHeight) {
+      parts.viewSize = { width: loader.naturalWidth, height: loader.naturalHeight };
+      sizeLightboxPreview(parts);
+    }
+    if (parts.img.getAttribute("src") === nextSrc) {
+      finishLightboxUpgrade(parts);
+      return;
+    }
+    const onReady = () => finishLightboxUpgrade(parts);
+    parts.img.addEventListener("load", onReady, { once: true });
+    parts.img.src = nextSrc;
+  };
+  loader.addEventListener("load", () => {
+    if (typeof loader.decode === "function") loader.decode().then(apply).catch(apply);
+    else apply();
+  }, { once: true });
+  loader.addEventListener("error", () => {
+    if (parts.session !== session || parts.fullSrc !== token) return;
+    if (nextSrc !== parts.fullSrc) upgradeLightboxImage(parts, parts.fullSrc);
+    else setLightboxLoading(parts, false);
+  }, { once: true });
+  loader.src = nextSrc;
+}
+function loadLightboxFull(parts) {
+  const fullSrc = parts.fullSrc;
+  if (!fullSrc) return;
+  const current = parts.img.getAttribute("src") || "";
+  if (current === fullSrc) return;
+  upgradeLightboxImage(parts, fullSrc);
 }
 
 
@@ -603,8 +897,10 @@ function itemFromTrigger(trigger) {
   const video = ds.lsLightboxVideo || "";
   const youtube = ds.lsLightboxYoutube || "";
   if (!src && !video && !youtube) return null;
+  const shown = img?.currentSrc || img?.getAttribute("src") || "";
   return {
     src,
+    thumb: shown && shown !== src ? shown : "",
     video,
     youtube,
     poster: ds.lsLightboxPoster || "",
@@ -649,7 +945,15 @@ export function initLightbox(root = document, options = {}) {
   if (bound.has(root)) return;
   bound.add(root);
   root.addEventListener("click", (event) => onTriggerClick(event, root));
-  for (const type of ["pointerover", "focusin", "touchstart"]) {
-    root.addEventListener(type, (event) => prefetch(event, root), { passive: true });
+  // A site showing previews needs no head start, so it waits for a press and saves the download.
+  for (const type of ["pointerover", "focusin", "pointerdown", "touchstart"]) {
+    root.addEventListener(
+      type,
+      (event) => {
+        if (config.preview && (type === "pointerover" || type === "focusin")) return;
+        prefetch(event, root);
+      },
+      { passive: true },
+    );
   }
 }
