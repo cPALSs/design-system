@@ -47,6 +47,21 @@ The viewer grows out of the trigger's `<img>` and shrinks back into it when it c
 
 <Canvas of={LightboxStories.ProfilePhoto} />
 
+### Cropped thumbnails: open from the crop, close back into it
+
+When the thumbnail is a separate cropped file (a portrait cut from a wider photo), tell the lightbox where that crop sits in the original with `data-ls-lightbox-crop="x y w h"`: the left, top, width and height of the crop as fractions of the full image. The viewer then grows out of exactly that region and shrinks back into it: position, scale, the visible area and the corner shape move together and end pixel-aligned with the thumbnail, so nothing jumps when it closes.
+
+Without the attribute, the lightbox works the region out from the `<img>`'s `object-fit` and `object-position` when the thumbnail shows the same file it opens (`cover`: the visible part; `contain` / `scale-down`: the fitted picture inside the box, with square corners). Any other case keeps the earlier centred cover zoom, so sites that don't set it behave as before. A blurred backdrop copy of the image marked `aria-hidden="true"` is ignored when finding the thumbnail.
+
+<Canvas of={LightboxStories.CroppedPortrait} />
+
+```html
+<a class="ls-lightbox-thumb ls-lightbox-thumb--round" href="/img/people/dj-mie.full.jpg"
+   data-ls-lightbox data-ls-lightbox-crop="0.3615 0.3787 0.3672 0.3672" …>
+  <img src="/img/people/dj-mie.jpg" alt="" width="236" height="236" />
+</a>
+```
+
 <Canvas of={LightboxStories.FramedLogo} />
 
 ```html
@@ -120,6 +135,7 @@ openLightbox(
 | `data-ls-lightbox-video` | trigger | Direct video URL. Shows native controls. |
 | `data-ls-lightbox-poster` | trigger | Optional video poster image. |
 | `data-ls-lightbox-youtube` | trigger | YouTube video ID. |
+| `data-ls-lightbox-crop` | trigger | `x y w h`: where a cropped thumbnail sits in the full image, as fractions (0–1). Open and close animate from and into that region. |
 
 ## Labels
 

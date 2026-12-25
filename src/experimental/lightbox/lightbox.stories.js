@@ -139,3 +139,24 @@ export const FramedLogo = {
     `;
   },
 };
+
+/** Off-centre crop: the thumbnail is a separate cropped file; data-ls-lightbox-crop says where it sits in the original. */
+export const CroppedPortrait = {
+  render: (_args, { globals }) => {
+    const t = COPY[globals.locale] || COPY.en;
+    // The crop file: a 360×360 square starting 520px from the left, 120px down, of the 1200×800 original.
+    const full = portrait(1200, 800, "full original");
+    const crop = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="520 120 360 360"><image href="${full}" width="1200" height="800"/></svg>`,
+    )}`;
+    return `
+      <a class="ls-lightbox-thumb ls-lightbox-thumb--round" style="width:8.5rem;height:8.5rem"
+         href="${full}" data-ls-lightbox data-ls-lightbox-crop="0.4333 0.15 0.3 0.45"
+         data-ls-lightbox-alt="${t.person}" data-ls-lightbox-caption="${t.person}"
+         aria-label="${t.viewPhoto(t.person)}">
+        <img src="${crop}" alt="" width="400" height="400" />
+        <span class="ls-lightbox-chip" aria-hidden="true">${MAGNIFIER}</span>
+      </a>
+    `;
+  },
+};

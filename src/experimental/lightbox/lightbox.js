@@ -13,6 +13,12 @@
  * round or square thumbnail never squeezes) and shrinks back into it on close (button, backdrop,
  * Esc). Point the trigger's href / data-ls-lightbox-src at the full original; the thumbnail can
  * be a cropped copy. Reduced motion, video, or no thumbnail on screen: a short fade instead.
+ * Crop-aware zoom: when the thumbnail shows a region of the full image (a separate cropped file),
+ * put that region on the trigger as fractions of the full image, `data-ls-lightbox-crop="x y w h"`,
+ * and the viewer grows out of exactly that region and closes back into it (position, scale,
+ * visible area and corner shape together, no pop). Without it, the region is worked out from the
+ * <img>'s object-fit / object-position (cover: the visible part; contain: the fitted picture inside
+ * the box), which is right whenever the thumbnail file is the full image itself.
  * `.ls-lightbox-thumb` (+ `--round`) and `.ls-lightbox-chip` style the trigger (lightbox.css).
  *
  * Programmatic (SPA / custom UI): `openLightbox(items, index, { trigger, renderChrome })`.
@@ -515,8 +521,56 @@ const ZOOM_EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
 function reducedMotion() {
   return Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
 }
+/** "x y w h" fractions of the full image, or null. */
+function cropFromAttr(trigger) {
+  const raw = trigger?.dataset?.lsLightboxCrop;
+  if (!raw) return null;
+  const [x, y, w, h] = raw.trim().split(/[\s,]+/).map(Number);
+  if (![x, y, w, h].every(Number.isFinite) || w <= 0 || h <= 0) return null;
+  return { x, y, w, h };
+}
+/**
+ * Where the picture actually sits inside the <img> box (object-fit + object-position), and which
+ * part of the file it shows. Returns { box, crop } with crop in fractions of the file, or null.
+ */
+function fittedRegion(img, box) {
+  const nw = img.naturalWidth;
+  const nh = img.naturalHeight;
+  if (!nw || !nh) return null;
+  const cs = getComputedStyle(img);
+  const fit = cs.objectFit || "fill";
+  const [px, py] = (cs.objectPosition || "50% 50%").split(/\s+/).map((v, i) => {
+    if (v.endsWith("%")) return parseFloat(v) / 100;
+    const len = parseFloat(v);
+    return Number.isFinite(len) ? { px: len, axis: i } : 0.5;
+  });
+  const frac = (p, free) => (typeof p === "object" ? (free ? p.px / free : 0) : p);
+  if (fit === "contain" || fit === "scale-down") {
+    let s = Math.min(box.width / nw, box.height / nh);
+    if (fit === "scale-down") s = Math.min(1, s);
+    const w = nw * s;
+    const h = nh * s;
+    const fx = frac(px, box.width - w);
+    const fy = frac(py, box.height - h);
+    return {
+      box: { left: box.left + (box.width - w) * fx, top: box.top + (box.height - h) * fy, width: w, height: h },
+      crop: { x: 0, y: 0, w: 1, h: 1 },
+      contained: true,
+    };
+  }
+  if (fit === "cover") {
+    const s = Math.max(box.width / nw, box.height / nh);
+    const vw = box.width / s / nw;
+    const vh = box.height / s / nh;
+    const fx = frac(px, nw * s - box.width);
+    const fy = frac(py, nh * s - box.height);
+    return { box, crop: { x: (1 - vw) * fx, y: (1 - vh) * fy, w: vw, h: vh } };
+  }
+  return null;
+}
 function thumbFor(trigger) {
-  const img = trigger?.querySelector?.("img");
+  // The picture, not a decorative copy (e.g. a blurred backdrop marked aria-hidden).
+  const img = trigger?.querySelector?.("img:not([aria-hidden='true'])") || trigger?.querySelector?.("img");
   if (!img || !img.isConnected) return null;
   const rect = img.getBoundingClientRect();
   if (!rect.width || !rect.height) return null;
@@ -536,8 +590,36 @@ function thumbFor(trigger) {
   const r = (parseFloat(cs.borderRightWidth) || 0) + (parseFloat(cs.paddingRight) || 0);
   const t = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.paddingTop) || 0);
   const bt = (parseFloat(cs.borderBottomWidth) || 0) + (parseFloat(cs.paddingBottom) || 0);
-  const box = { left: rect.left + l, top: rect.top + t, width: Math.max(1, rect.width - l - r), height: Math.max(1, rect.height - t - bt) };
-  return { img, rect: box, radius: Math.max(0, radius - Math.max(l, t)) };
+  let box = { left: rect.left + l, top: rect.top + t, width: Math.max(1, rect.width - l - r), height: Math.max(1, rect.height - t - bt) };
+  radius = Math.max(0, radius - Math.max(l, t));
+  // Declared crop wins (the thumbnail is a separate cropped file). Otherwise read object-fit:
+  // only when the thumbnail file is the full image, so the visible part maps onto it.
+  let crop = cropFromAttr(trigger);
+  if (!crop && sameImage(img, trigger)) {
+    const fitted = fittedRegion(img, box);
+    if (fitted) {
+      crop = fitted.crop;
+      if (fitted.contained) {
+        box = fitted.box;
+        radius = 0; // a fitted picture sits inside the frame, not clipped by its corners
+      }
+    }
+  }
+  return { img, rect: box, radius, crop };
+}
+/** True when the thumbnail <img> shows the same file the viewer opens (not a cropped copy). */
+function sameImage(img, trigger) {
+  const href = trigger.dataset.lsLightboxSrc || (trigger.tagName === "A" ? trigger.getAttribute("href") : "") || "";
+  if (!href) return true;
+  const strip = (u) => {
+    try {
+      const url = new URL(u, location.href);
+      return url.pathname.replace(/\.(\d+)\.webp$|\.webp$|\.jpe?g$|\.png$/i, "");
+    } catch {
+      return u;
+    }
+  };
+  return strip(img.currentSrc || img.src) === strip(href);
 }
 function chromeOf(parts) {
   return [parts.dialog.querySelector(".ls-lightbox-top"), parts.dialog.querySelector(".ls-lightbox-bar"), parts.prev, parts.next].filter(Boolean);
@@ -567,6 +649,8 @@ function flipKeyframes(parts, thumb) {
   const img = parts.img;
   const to = img.getBoundingClientRect();
   if (!to.width || !to.height) return null;
+  const endRadius = parseFloat(getComputedStyle(img).borderTopLeftRadius) || 0;
+  if (thumb.crop) return cropKeyframes(to, thumb, endRadius);
   // One uniform scale plus a clip (cover crop) so a square or round thumbnail can grow
   // into a wider or taller photo without stretching (LSS 2026-12-13).
   const s = Math.max(thumb.rect.width / to.width, thumb.rect.height / to.height);
@@ -574,10 +658,39 @@ function flipKeyframes(parts, thumb) {
   const iy = Math.max(0, (to.height - thumb.rect.height / s) / 2);
   const dx = thumb.rect.left + thumb.rect.width / 2 - (to.left + to.width / 2);
   const dy = thumb.rect.top + thumb.rect.height / 2 - (to.top + to.height / 2);
-  const endRadius = parseFloat(getComputedStyle(img).borderTopLeftRadius) || 0;
   return [
     { transform: `translate(${dx}px, ${dy}px) scale(${s})`, clipPath: `inset(${iy}px ${ix}px round ${thumb.radius / s}px)` },
     { transform: "translate(0px, 0px) scale(1)", clipPath: `inset(0px 0px round ${endRadius}px)` }
+  ];
+}
+/**
+ * Crop-aware FLIP (LSS 2026-12-25): the region { x, y, w, h } of the full image (fractions) lands
+ * exactly on the thumbnail box. Uniform scale about the image centre, translate, and an inset
+ * clip in the image's own pixels; the corner radius is divided by the scale so a circle stays a
+ * circle all the way. If the region and the box differ slightly in shape, cover-fit inside it.
+ */
+function cropKeyframes(to, thumb, endRadius) {
+  const c = thumb.crop;
+  const cw = c.w * to.width;
+  const ch = c.h * to.height;
+  if (!cw || !ch) return null;
+  const s = Math.max(thumb.rect.width / cw, thumb.rect.height / ch);
+  const vw = thumb.rect.width / s;
+  const vh = thumb.rect.height / s;
+  const left = c.x * to.width + (cw - vw) / 2;
+  const top = c.y * to.height + (ch - vh) / 2;
+  const right = Math.max(0, to.width - left - vw);
+  const bottom = Math.max(0, to.height - top - vh);
+  const pcx = to.left + left + vw / 2;
+  const pcy = to.top + top + vh / 2;
+  const ccx = to.left + to.width / 2;
+  const ccy = to.top + to.height / 2;
+  const dx = thumb.rect.left + thumb.rect.width / 2 - ccx - s * (pcx - ccx);
+  const dy = thumb.rect.top + thumb.rect.height / 2 - ccy - s * (pcy - ccy);
+  const r = thumb.radius / s;
+  return [
+    { transform: `translate(${dx}px, ${dy}px) scale(${s})`, clipPath: `inset(${top}px ${right}px ${bottom}px ${left}px round ${r}px)` },
+    { transform: "translate(0px, 0px) scale(1)", clipPath: `inset(0px 0px 0px 0px round ${endRadius}px)` }
   ];
 }
 function hideThumb(parts, thumb) {
