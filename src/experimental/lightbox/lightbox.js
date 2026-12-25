@@ -34,6 +34,7 @@ let hooks = { renderChrome: null };
  *   preview   open on the thumbnail already on the page, then swap in the sharper file.
  *             Only for uncropped thumbnail files: a cropped one would jump to a new shape.
  *   viewSrc   (fullSrc) => screen-size file to show; the full file loads only on zoom.
+ *             A trigger's own data-ls-lightbox-view="…" names that file directly and wins.
  *   viewWidth (fullSrc) => pixel width of that file, so the preview is sized before it arrives.
  *   upscale   grow media smaller than the screen to fill it.
  *   autoplay  start videos muted.
@@ -373,7 +374,7 @@ function render(parts) {
   resetZoom(parts);
   if (isImage || deferVideo) {
     const fullSrc = deferVideo ? item.poster || item.src || "" : item.src || "";
-    const viewSrc = deferVideo ? fullSrc : viewSrcFor(fullSrc);
+    const viewSrc = deferVideo ? fullSrc : viewSrcFor(fullSrc, item);
     const previewSrc = config.preview ? previewSrcFor(item, parts.session.trigger, fullSrc, viewSrc) : "";
     const upgrading = !deferVideo && Boolean(previewSrc && viewSrc && previewSrc !== viewSrc);
     parts.fullSrc = fullSrc;
@@ -809,16 +810,16 @@ function requestClose(parts) {
 // Start fetching the full image as soon as a pointer or focus lands on a trigger,
 // so the zoom rarely waits on the network.
 const prefetched = new Set();
-function viewSrcFor(fullSrc) {
+function viewSrcFor(fullSrc, item) {
   if (!fullSrc) return "";
-  return config.viewSrc?.(fullSrc) || fullSrc;
+  return item?.view || config.viewSrc?.(fullSrc) || fullSrc;
 }
 function prefetch(event, root) {
   const trigger = event.target.closest?.("[data-ls-lightbox]");
   if (!trigger || !root.contains(trigger)) return;
   const item = itemFromTrigger(trigger);
   if (!item?.src || item.video || item.youtube) return;
-  const viewSrc = viewSrcFor(item.src);
+  const viewSrc = viewSrcFor(item.src, item);
   if (!viewSrc || prefetched.has(viewSrc)) return;
   prefetched.add(viewSrc);
   const img = new Image();
@@ -830,6 +831,8 @@ function triggerMatchesItem(trigger, fullSrc) {
   return !triggerSrc || !fullSrc || triggerSrc === fullSrc;
 }
 function previewSrcFor(item, trigger, fullSrc, viewSrc) {
+  // A declared crop means the thumbnail is a cut-out: opening on it would jump to the new shape.
+  if (cropFromAttr(trigger)) return "";
   if (item?.thumb && item.thumb !== fullSrc && item.thumb !== viewSrc) return item.thumb;
   if (!triggerMatchesItem(trigger, fullSrc)) return "";
   const img = trigger?.querySelector?.("img");
@@ -1013,6 +1016,7 @@ function itemFromTrigger(trigger) {
   const shown = img?.currentSrc || img?.getAttribute("src") || "";
   return {
     src,
+    view: ds.lsLightboxView || "",
     thumb: shown && shown !== src ? shown : "",
     video,
     youtube,
@@ -1070,3 +1074,6 @@ export function initLightbox(root = document, options = {}) {
     );
   }
 }
+
+/** Pure helpers, exported for tests only (not part of the public API). */
+export const __lightboxTest = { cropKeyframes, viewSrcFor, cropFromAttr, previewSrcFor };

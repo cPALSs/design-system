@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "Little Saigon Sacramento Design System (lsds) — framework-agnostic CSS tokens, .ls-* primitives/patterns, and small JS behaviors.",
+  "description": "Little Saigon Sacramento Design System (lsds) \u2014 framework-agnostic CSS tokens, .ls-* primitives/patterns, and small JS behaviors.",
   "scripts": {
     "build": "node tools/lsds.mjs build",
     "dev": "node tools/lsds.mjs dev",
@@ -13,7 +13,8 @@
     "check": "node tools/lsds.mjs check",
     "shots": "node tools/lsds.mjs shots",
     "storybook": "storybook dev -p 6006 --no-open",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "test": "node --test src/"
   },
   "devDependencies": {
     "@storybook/addon-a11y": "^10.6.9",

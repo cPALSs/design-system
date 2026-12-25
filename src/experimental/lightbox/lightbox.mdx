@@ -135,6 +135,7 @@ openLightbox(
 | `data-ls-lightbox-video` | trigger | Direct video URL. Shows native controls. |
 | `data-ls-lightbox-poster` | trigger | Optional video poster image. |
 | `data-ls-lightbox-youtube` | trigger | YouTube video ID. |
+| `data-ls-lightbox-view` | trigger | Screen-size file to show at 100% (the `href` / `-src` full file then loads only on zoom). Per-trigger alternative to the `viewSrc` site option, and wins over it. |
 | `data-ls-lightbox-crop` | trigger | `x y w h`: where a cropped thumbnail sits in the full image, as fractions (0–1). Open and close animate from and into that region. |
 
 ## Labels
@@ -167,6 +168,7 @@ LSDS.configureLightbox({
 });
 ```
 
-- Use `preview` only when thumbnail files are uncropped. A cropped file would jump to a new shape.
+- Use `preview` only when thumbnail files are uncropped. A cropped file would jump to a new shape; a trigger with `data-ls-lightbox-crop` never previews, it zooms from its crop instead.
+- A trigger can name its screen-size file itself with `data-ls-lightbox-view`, instead of a site-wide `viewSrc`.
 - A spinner shows over the picture if a file takes longer than 160ms.
 - A video opened from a thumbnail zooms its still first, then the player takes over.
