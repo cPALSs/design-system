@@ -5,7 +5,7 @@ export default {
 const GROUPS = [
   {
     label: "Social",
-    icons: ["instagram", "facebook", "youtube", "tiktok", "link"],
+    icons: ["instagram", "facebook", "youtube", "tiktok", "spotify", "soundcloud", "linktree", "link"],
   },
   {
     label: "Theme toggle",
