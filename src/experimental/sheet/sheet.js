@@ -1,3 +1,5 @@
+import { closeOnPageHide } from "../page-settle/page-settle.js";
+
 /**
  * EXPERIMENTAL: ls-sheet bottom sheet controller.
  * Wires [data-ls-sheet-open="<id>"], [data-ls-sheet-close], and [data-ls-sheet-overlay="<id>"].
@@ -16,7 +18,7 @@ export function initSheets(root = document) {
       : null;
     let lastTrigger = null;
 
-    function setOpen(open, trigger = null) {
+    function setOpen(open, trigger = null, { restoreFocus = true } = {}) {
       const next = Boolean(open);
       if (trigger) lastTrigger = trigger;
       sheet.classList.toggle("ls-is-open", next);
@@ -28,7 +30,7 @@ export function initSheets(root = document) {
         });
       }
       if (!next && lastTrigger) {
-        lastTrigger.focus?.();
+        if (restoreFocus) lastTrigger.focus?.();
         lastTrigger = null;
       }
     }
@@ -52,6 +54,11 @@ export function initSheets(root = document) {
         event.preventDefault();
         setOpen(false);
       }
+    });
+
+    // Leaving the page closes the sheet, so Back doesn't bring it back open.
+    closeOnPageHide(() => {
+      if (sheet.classList.contains("ls-is-open")) setOpen(false, null, { restoreFocus: false });
     });
 
     controllers.push({ sheet, setOpen, close: () => setOpen(false) });

@@ -1,0 +1,17 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Experimental/Page settle" />
+
+# Page settle (experimental)
+
+One rule for every drawer, sheet and panel: nothing transitions while the page loads, leaves, or
+comes back from the back-forward cache. A drawer that starts open paints open, and a closed one never
+slides shut on load.
+
+- **CSS**: `html.ls-page-settling *` (and `::before`, `::after`) gets `transition: none !important`.
+- **Head snippet**: the class has to be there before the first paint, so put `PAGE_SETTLE_HEAD`
+  (exported from `page-settle.js`) inline in every page's `<head>`. It removes the class two frames
+  after `DOMContentLoaded`, adds it on `pagehide` and removes it two frames after a `pageshow` from
+  the back-forward cache.
+- **Modal drawers close on pagehide**: `ls-sheet` and the toc drawer close when the page is left, so
+  Back never brings them back open. Site drawers use `closeOnPageHide(close)` for the same.

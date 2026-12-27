@@ -1,0 +1,12 @@
+/* src/experimental/page-settle/page-settle.css
+ * EXPERIMENTAL: page settle. While html has .ls-page-settling (the page is loading, leaving, or
+ * coming back from the back-forward cache) nothing transitions, so a drawer, sheet or panel can't
+ * slide or fade into its state on load: it paints where it belongs. Add the class from an inline
+ * <head> script (PAGE_SETTLE_HEAD in page-settle.js); it removes itself two frames after load. */
+@layer lsds.experimental {
+  html.ls-page-settling *,
+  html.ls-page-settling *::before,
+  html.ls-page-settling *::after {
+    transition: none !important;
+  }
+}

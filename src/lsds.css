@@ -19,6 +19,7 @@
 @import "./patterns/timeline/timeline.css";
 @import "./patterns/site-footer/site-footer.css";
 
+@import "./experimental/page-settle/page-settle.css";
 @import "./experimental/sheet/sheet.css";
 @import "./experimental/toc-drawer/toc-drawer.css";
 @import "./experimental/collapsible/collapsible.css";

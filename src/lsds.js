@@ -7,6 +7,7 @@
 import { initNavShell, initSchemeToggle } from "./patterns/nav-shell/nav-shell.js";
 import { initDocScroll, initHeadingAnchors, refreshTocPager } from "./patterns/doc-layout/doc-toc.js";
 import { initLangSwitch } from "./patterns/lang-switch/lang-switch.js";
+import { PAGE_SETTLE_CLASS, PAGE_SETTLE_HEAD, initPageSettle, closeOnPageHide } from "./experimental/page-settle/page-settle.js";
 import { initSheets } from "./experimental/sheet/sheet.js";
 import { initTocDrawer } from "./experimental/toc-drawer/toc-drawer.js";
 import { initTabs } from "./experimental/tabs/tabs.js";
@@ -22,6 +23,10 @@ export {
   initHeadingAnchors,
   refreshTocPager,
   initLangSwitch,
+  PAGE_SETTLE_CLASS,
+  PAGE_SETTLE_HEAD,
+  initPageSettle,
+  closeOnPageHide,
   initSheets,
   initTocDrawer,
   initTabs,
@@ -36,6 +41,7 @@ export {
 };
 
 export function initAll(root = document, options = {}) {
+  initPageSettle(root.ownerDocument || document);
   initSchemeToggle(root, options.scheme);
   initNavShell(root);
   initLangSwitch(root, options.lang);
@@ -60,6 +66,8 @@ if (typeof window !== "undefined") {
     initHeadingAnchors,
     refreshTocPager,
     initLangSwitch,
+    initPageSettle,
+    closeOnPageHide,
     initSheets,
     initTocDrawer,
     initTabs,
