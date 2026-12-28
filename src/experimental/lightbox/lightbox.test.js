@@ -42,3 +42,47 @@ test("a cropped trigger never previews its thumbnail", () => {
   assert.equal(t.previewSrcFor({ thumb: "/a.236.webp" }, trigger({ lsLightboxCrop: "0 0 0.5 0.5" }), "/a.full.jpg", "/a.view.webp"), "");
   assert.equal(t.previewSrcFor({ thumb: "/a.236.webp" }, trigger({}), "/a.full.jpg", "/a.view.webp"), "/a.236.webp");
 });
+
+test("a gallery item does not borrow the opening trigger's picture (trigger href counts as its file)", () => {
+  const img = { currentSrc: "/img/main.640.webp", getAttribute: () => "/img/main.640.webp" };
+  const opener = { tagName: "A", dataset: {}, getAttribute: (n) => (n === "href" ? "/img/main.webp" : null), querySelector: () => img };
+  assert.equal(t.triggerMatchesItem(opener, "/img/main.webp"), true);
+  assert.equal(t.triggerMatchesItem(opener, "/img/second.webp"), false);
+  // The opening item still opens on the picture already on the page.
+  assert.equal(t.previewSrcFor({ src: "/img/main.webp" }, opener, "/img/main.webp", "/img/main.1600.webp"), "/img/main.640.webp");
+  // Another item: its own thumbnail if it has one, never the opener's.
+  assert.equal(t.previewSrcFor({ src: "/img/second.webp" }, opener, "/img/second.webp", "/img/second.1600.webp"), "");
+  assert.equal(
+    t.previewSrcFor({ src: "/img/second.webp", thumb: "/img/second.640.webp" }, opener, "/img/second.webp", "/img/second.1600.webp"),
+    "/img/second.640.webp",
+  );
+});
+
+test("prev / next keeps the current picture until the next is loaded; quick presses land on the last one asked for", () => {
+  const made = [];
+  const saved = globalThis.Image;
+  globalThis.Image = class {
+    constructor() { this.listeners = {}; made.push(this); }
+    addEventListener(type, fn) { this.listeners[type] = fn; }
+    set src(v) { this._src = v; }
+    get src() { return this._src; }
+    get complete() { return false; }
+  };
+  try {
+    const items = ["a", "b", "c", "d"].map((n) => ({ src: `/img/${n}.webp` }));
+    const parts = { session: { items, index: 0, trigger: null, pending: null }, loading: null };
+    t.step(parts, 1);
+    assert.equal(parts.session.index, 0, "still on the current picture while the next loads");
+    assert.equal(parts.session.pending.index, 1);
+    assert.equal(made.at(-1).src, "/img/b.webp");
+    t.step(parts, 1);
+    t.step(parts, 1);
+    assert.equal(parts.session.index, 0);
+    assert.equal(parts.session.pending.index, 3, "three presses from 0 aim at 3");
+    assert.equal(made.at(-1).src, "/img/d.webp");
+    t.step(parts, -1);
+    assert.equal(parts.session.pending.index, 2);
+  } finally {
+    globalThis.Image = saved;
+  }
+});

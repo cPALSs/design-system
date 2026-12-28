@@ -446,16 +446,65 @@ function render(parts) {
   parts.actions.hidden = parts.actions.childElementCount === 0;
 }
 
-function step(parts, delta) {
+/** The file render() puts up first for an image item: its stand-in preview, else the screen-size file. */
+function firstImageSrc(parts, item) {
+  const fullSrc = item.src || "";
+  const viewSrc = viewSrcFor(fullSrc, item);
+  const previewSrc = config.preview ? previewSrcFor(item, parts.session?.trigger, fullSrc, viewSrc) : "";
+  return previewSrc || viewSrc || fullSrc;
+}
+
+function isImageItem(item) {
+  return Boolean(item && !item.video && !youtubeId(item.youtube) && item.src);
+}
+
+function showIndex(parts, index) {
   const s = parts.session;
-  if (!s || s.items.length < 2) return;
   parts.deferVideo = false;
   clearAnims(parts.anims);
   parts.anims = null;
   parts.img.style.visibility = "";
   showThumb(parts);
-  s.index = (s.index + delta + s.items.length) % s.items.length;
+  s.index = index;
+  s.pending = null;
   render(parts);
+}
+
+/**
+ * Prev / next. The current picture stays up until the next one is loaded and decoded, so the swap is one
+ * frame: no blank, and no old picture at the new size. Quick repeated presses count from the last one asked
+ * for and land there.
+ */
+function step(parts, delta) {
+  const s = parts.session;
+  if (!s || s.items.length < 2) return;
+  const from = s.pending ? s.pending.index : s.index;
+  const index = (from + delta + s.items.length) % s.items.length;
+  const item = s.items[index];
+  if (!isImageItem(item) || typeof Image !== "function") {
+    showIndex(parts, index);
+    return;
+  }
+  const src = firstImageSrc(parts, item);
+  const loader = new Image();
+  loader.decoding = "async";
+  const token = { index };
+  s.pending = token;
+  setLightboxLoading(parts, true);
+  const swap = () => {
+    if (parts.session !== s || s.pending !== token) return;
+    showIndex(parts, index);
+  };
+  loader.addEventListener("load", () => {
+    if (typeof loader.decode === "function") loader.decode().then(swap, swap);
+    else swap();
+  }, { once: true });
+  loader.addEventListener("error", swap, { once: true });
+  loader.src = src;
+  if (loader.complete && loader.naturalWidth) {
+    if (typeof loader.decode === "function") loader.decode().then(swap, swap);
+    else swap();
+  }
 }
 
 function onClose(parts) {
@@ -495,6 +544,7 @@ export function openLightbox(items, index = 0, options = {}) {
     index: start,
     renderChrome: typeof options.renderChrome === "function" ? options.renderChrome : null,
     trigger: options.trigger || null,
+    pending: null,
   };
   render(parts);
   document.documentElement.classList.add("ls-lightbox-open");
@@ -827,7 +877,9 @@ function prefetch(event, root) {
   img.src = viewSrc;
 }
 function triggerMatchesItem(trigger, fullSrc) {
-  const triggerSrc = trigger?.dataset?.lsLightboxSrc || "";
+  // The trigger's own file: data-ls-lightbox-src, else its href. In a gallery the opening trigger is not
+  // every item's trigger, so another item must not borrow its picture as a stand-in.
+  const triggerSrc = trigger?.dataset?.lsLightboxSrc || (trigger?.tagName === "A" ? trigger.getAttribute?.("href") || "" : "");
   return !triggerSrc || !fullSrc || triggerSrc === fullSrc;
 }
 function previewSrcFor(item, trigger, fullSrc, viewSrc) {
@@ -1076,4 +1128,4 @@ export function initLightbox(root = document, options = {}) {
 }
 
 /** Pure helpers, exported for tests only (not part of the public API). */
-export const __lightboxTest = { cropKeyframes, viewSrcFor, cropFromAttr, previewSrcFor };
+export const __lightboxTest = { cropKeyframes, viewSrcFor, cropFromAttr, previewSrcFor, triggerMatchesItem, step, firstImageSrc };
