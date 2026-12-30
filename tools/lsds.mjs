@@ -755,7 +755,7 @@ async function runDev(args) {
       children.push(child);
     } else if (site.kind === "vite") {
       console.log(`[${id}] Starting Vite dev server on :${site.devPort} with LSDS_DEV=${ROOT}`);
-      const child = spawn("npm", ["run", "dev", "--", "--port", String(site.devPort)], {
+      const child = spawn("pnpm", ["run", "dev", "--port", String(site.devPort)], {
         cwd: site.absPath,
         env: { ...process.env, LSDS_DEV: ROOT },
         stdio: "inherit",
@@ -766,7 +766,7 @@ async function runDev(args) {
 
   if (withStorybook) {
     console.log("[storybook] Starting http://localhost:6006");
-    const sb = spawn("npm", ["run", "storybook"], {
+    const sb = spawn("pnpm", ["run", "storybook"], {
       cwd: ROOT,
       stdio: "inherit",
     });
@@ -815,7 +815,7 @@ async function runShots(args) {
 
   if (rebuild) {
     console.log("[shots] Building Storybook static bundle...");
-    execSync("npm run build-storybook", { cwd: ROOT, stdio: "inherit" });
+    execSync("pnpm run build-storybook", { cwd: ROOT, stdio: "inherit" });
   }
 
   const sbDir = join(ROOT, "storybook-static");
