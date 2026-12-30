@@ -25,23 +25,26 @@ Every copied file is hashed into the site's `lsds.lock.json` with the design-sys
 ## CLI (`tools/lsds.mjs`)
 
 ```bash
+# First time
+pnpm install
+
 # Build dist/ (esbuild CSS + JS + themes, plus fonts/ copied from src/fonts)
-npm run build
+pnpm run build
 
 # Iterate live on design-system + sites simultaneously
 node tools/lsds.mjs dev eglny portal lss --storybook
 
 # Run static checks (no stray hex/rgb, .ls-* prefix, no bare selectors, stories + MDX)
-npm run check
+pnpm run check
 
 # Capture Playwright contact sheets across themes, EN/VI, 375px & 1280px
-npm run shots
+pnpm run shots
 
 # Sync built dist/ into a site (requires clean git tree + passing check)
 node tools/lsds.mjs sync eglny
 
 # Check vendored commit status across all sites
-npm run status
+pnpm run status
 ```
 
 `sync` stops, before writing anything, if a target site's vendored files no longer match its `lsds.lock.json` (someone edited them in the site repo). Move those edits into `src/` first. If they are already there or not wanted, rerun with `--discard-site-edits`. `status` marks these sites `EDITED IN SITE`.
@@ -49,7 +52,7 @@ npm run status
 ## Storybook gallery
 
 ```bash
-npm run storybook
+pnpm run storybook
 # http://localhost:6006
 ```
 

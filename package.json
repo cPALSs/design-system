@@ -26,5 +26,6 @@
     "remark-gfm": "^4.0.1",
     "storybook": "^10.6.9",
     "vite": "^6.3.5"
-  }
+  },
+  "packageManager": "pnpm@12.31.0"
 }
