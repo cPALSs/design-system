@@ -21,7 +21,7 @@ const GROUPS = [
   },
   {
     label: "Kinds of work",
-    icons: ["music", "book-open"],
+    icons: ["music", "book-open", "drama"],
   },
   {
     label: "Status & infobox",

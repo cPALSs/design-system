@@ -5,7 +5,7 @@ import * as IconStories from "./icon.stories.js";
 
 # Icon (`.ls-icon`)
 
-Shared CSS-mask iconography for social links (Instagram, Facebook, YouTube, TikTok, Spotify, SoundCloud, Linktree, link), theme toggles (sun, moon), navigation/UI controls, event metadata, kinds of work (music, book-open: quiet group markers), and infobox/status accents. Every icon inherits `currentColor` automatically across themes and color schemes, with zero JavaScript or inline SVG duplication.
+Shared CSS-mask iconography for social links (Instagram, Facebook, YouTube, TikTok, Spotify, SoundCloud, Linktree, link), theme toggles (sun, moon), navigation/UI controls, event metadata, kinds of work (music, book-open, drama: quiet group markers), and infobox/status accents. Every icon inherits `currentColor` automatically across themes and color schemes, with zero JavaScript or inline SVG duplication.
 
 <Canvas of={IconStories.Gallery} />
 
@@ -15,6 +15,7 @@ Shared CSS-mask iconography for social links (Instagram, Facebook, YouTube, TikT
 |---|---|---|
 | `instagram`, `facebook`, `youtube`, `tiktok`, `spotify`, `soundcloud`, `linktree` | [Simple Icons](https://simpleicons.org) **16.42.0** (npm `simple-icons`), paths copied unmodified into `icon.css` | CC0-1.0 (public domain) |
 | `link`, `sun`, `moon`, `music`, `book-open` | [Feather](https://feathericons.com) | MIT |
+| `drama` (theater masks) | [Lucide](https://lucide.dev) `drama`, written from its published paths; check against the `lucide-static` package when next updating icons | ISC |
 
 The Simple Icons paths are kept in `simple-icons.json` next to the CSS, with the package version. `icon.test.js` fails if a CSS mask drifts from those paths. To update: download the new `simple-icons` tarball, replace the paths and version in `simple-icons.json`, regenerate the masks, and run `npm test`. LSDS has no runtime dependency on the package.
 
