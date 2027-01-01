@@ -20,6 +20,10 @@ const GROUPS = [
     icons: ["calendar", "pin", "users"],
   },
   {
+    label: "Kinds of work",
+    icons: ["music", "book-open", "dance"],
+  },
+  {
     label: "Status & infobox",
     icons: ["info", "check-circle", "alert-triangle", "alert-circle"],
   },
