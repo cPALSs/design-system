@@ -135,13 +135,15 @@ openAsideLightbox(
 - **Arrows outside both.** Previous sits left of the picture, next right of the text, each in its own lane; neither ever covers the picture or the words. It stops at both ends: no arrow and no key action past the first or last slide (no loop).
 - **Phones.** The text sits under the picture with a fixed 16px gap; the picture keeps to the bottom of its area, so the gap is the same on every slide. The optional label moves to the top-left corner.
 - **Long text** scrolls in its own area, with a fade at the bottom while there is more. The title stays above it and the action stays below it, in view.
-- **No text:** the picture alone, with its title, tag and action centered under it.
+- **Order:** logo (if any), tag, title, text, action. A long title wraps in balanced lines.
+- **No text:** the picture alone, with its tag, title and action centered under it.
 - **No zoom.** No zoom buttons, no click, wheel, pinch or key zoom. **Closes only** by the close button or `Escape`: a click on the backdrop, picture or text does nothing, so reading never closes it by accident. Swipe left and right to step; a mostly vertical move is scrolling, not a swipe.
 - **Loading.** It waits up to 1.2s for the first slide's text so it opens whole; later text (`loadText`) is fetched for the current and next slides only, and the next picture is preloaded.
 
 **Accessibility**
 
-- Native `<dialog>`: focus moves in, is trapped, and returns to the trigger on close (as for every lightbox).
+- Native `<dialog>`: focus moves in and is trapped. On close it returns to the thumbnail of the slide shown last (or to the trigger), with its focus ring only when the lightbox was both opened and closed from the keyboard; after a mouse or touch it returns quietly (`ls-lightbox-quiet-focus`, no ring until focus moves).
+- Opening from a thumbnail (`trigger` with an `<img>`, items with `thumb` and `crop`) grows the picture out of it and closes back into the current slide's thumbnail; a trigger with no picture (a Play button) fades in.
 - The text area is focusable (`tabindex="0"`) so keyboard users can scroll it; it shows the focus ring.
 - The logo is decorative (`alt=""`): the title beside it names the slide. Give every picture real `alt` text.
 - Arrow and close labels follow `<html lang>` (English and Vietnamese built in); the text column takes the page's `lang`.
@@ -154,6 +156,8 @@ openAsideLightbox(
 | `--ls-lightbox-aside-gap` | `2.5rem` |
 | `--ls-lightbox-lane` | `4.5rem` (each arrow's lane) |
 | `--ls-lightbox-logo-size` | `108px` (`72px` on phones) |
+| `--ls-lightbox-aside-title-font` | `var(--ls-font-display)` (a site's heading face) |
+| `--ls-lightbox-aside-title-size` / `-size-phone` | `1.95rem` / `1.65rem` |
 | `--ls-lightbox-logo-bg` / `--ls-lightbox-logo-pad` | per item, from `logo.bg` / `logo.pad` |
 
 Pass `className` to add site classes to the dialog for site-only styling (the LSS People slideshow adds `is-people-slideshow`). An example page with sample content: `docs/examples/lightbox-aside.html` (serve the repo root and open it after `pnpm run build`).

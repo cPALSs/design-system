@@ -50,9 +50,24 @@
     text-align: center;
   }
 
+  .ls-lightbox--aside .ls-lightbox-caption {
+    flex-direction: column;
+    justify-content: center;
+  }
+
   .ls-lightbox--aside .ls-lightbox-caption .ls-lightbox-aside-title {
-    font-size: 1.15rem;
+    font-family: var(--ls-lightbox-aside-title-font, var(--ls-font-display));
+    font-size: 1.4rem;
     font-weight: 700;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  /* Focus put back after a mouse or touch close: no ring until it moves. */
+  .ls-lightbox-quiet-focus:focus,
+  .ls-lightbox-quiet-focus:focus-visible {
+    outline: none;
+    box-shadow: none;
   }
 
   .ls-lightbox--aside .ls-lightbox-caption .ls-lightbox-aside-action {
@@ -135,15 +150,20 @@
     min-height: 0;
   }
 
-  .ls-lightbox-aside-head {
+  /* Tag above the title; the title in the title font (a site sets its heading face), a long one in balanced lines. */
+  .ls-lightbox-aside .ls-lightbox-aside-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
     margin-bottom: 0.9rem;
   }
 
   .ls-lightbox-aside .ls-lightbox-aside-title {
-    font-family: var(--ls-font-display);
-    font-size: 1.6rem;
+    font-family: var(--ls-lightbox-aside-title-font, var(--ls-font-display));
+    font-size: var(--ls-lightbox-aside-title-size, 1.95rem);
     font-weight: 700;
     line-height: 1.2;
+    text-wrap: balance;
   }
 
   .ls-lightbox-aside-tag {
@@ -267,7 +287,7 @@
     }
 
     .ls-lightbox-aside .ls-lightbox-aside-title {
-      font-size: 1.35rem;
+      font-size: var(--ls-lightbox-aside-title-size-phone, 1.65rem);
     }
 
     .ls-lightbox-aside-logo {

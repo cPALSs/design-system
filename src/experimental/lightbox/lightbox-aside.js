@@ -65,7 +65,8 @@ function textReady(item) {
 }
 
 function headHtml(item) {
-  return `<span class="ls-lightbox-aside-title">${esc(item.title || item.alt || "")}</span>${item.tagHtml ? ` <span class="ls-lightbox-aside-tag">${item.tagHtml}</span>` : ""}`;
+  // The tag (a genre, a role) above the title.
+  return `${item.tagHtml ? `<span class="ls-lightbox-aside-tag">${item.tagHtml}</span>` : ""}<span class="ls-lightbox-aside-title">${esc(item.title || item.alt || "")}</span>`;
 }
 function logoHtml(item) {
   const logo = item.logo;
@@ -83,12 +84,24 @@ function actionHtml(item) {
  * Open the side-by-side lightbox at `index`. Resolves once it is open. Site-specific extras (class names for the
  * site's own styling) go in `options.className`.
  */
+// How the reader last acted (keyboard or pointer), for where focus goes on close.
+let lastKey = false;
+if (typeof window !== "undefined") {
+  window.addEventListener("keydown", () => (lastKey = true), true);
+  window.addEventListener("pointerdown", () => (lastKey = false), true);
+}
+
 export async function openAsideLightbox(items, index = 0, options = {}) {
+  const openedByKey = lastKey;
   if (!Array.isArray(items) || !items.length) return;
   const first = Math.min(Math.max(0, index), items.length - 1);
   // Wait briefly for the first slide's text, so it opens with its column instead of jumping to it.
+  // And for the title's font, so the slide is centered on the text's real height.
+  const titleFont = typeof document !== "undefined" && document.fonts?.load
+    ? document.fonts.load(`700 2rem ${getComputedStyle(document.documentElement).getPropertyValue("--ls-lightbox-aside-title-font") || "serif"}`).catch(() => {})
+    : null;
   // And for its picture's size, so the slide is laid out at its final size before the zoom aims at it.
-  await Promise.race([Promise.all([loadText(items[first]), pictureSize(items[first])]), new Promise((r) => setTimeout(r, 1200))]);
+  await Promise.race([Promise.all([loadText(items[first]), pictureSize(items[first]), titleFont]), new Promise((r) => setTimeout(r, 1200))]);
   const lightboxItems = items.map((item) => ({
     src: item.src,
     view: item.view,
@@ -123,7 +136,16 @@ export async function openAsideLightbox(items, index = 0, options = {}) {
     get isConnected() {
       return Boolean(opener?.isConnected);
     },
-    focus: (o) => opener?.focus?.(o),
+    // Back to the thumbnail of the slide shown last (opened from a thumbnail), else to the trigger. Opened or closed
+    // with the mouse or touch, focus returns quietly (no ring until it moves): only keyboard both ways shows it.
+    focus: (o) => {
+      const el = (opener?.querySelector?.("img") && items[at.index]?.thumb) || opener;
+      el?.focus?.(o);
+      if (el && !(openedByKey && lastKey)) {
+        el.classList.add("ls-lightbox-quiet-focus");
+        el.addEventListener("blur", () => el.classList.remove("ls-lightbox-quiet-focus"), { once: true });
+      }
+    },
   };
   // The text only fades, in its final place, alongside the lightbox's own controls (its zoom is 280ms).
   const still = () => Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
@@ -341,6 +363,7 @@ export async function openAsideLightbox(items, index = 0, options = {}) {
   const active = new Set(["wheel", "keydown", "click", "dblclick"]);
   for (const [type, fn] of listeners) window.addEventListener(type, fn, { capture: true, passive: !active.has(type) });
   window.addEventListener("resize", onResize);
+  document.fonts?.addEventListener?.("loadingdone", onResize);
   dlg.querySelector(".ls-lightbox-img")?.addEventListener("load", onResize);
   dlg.addEventListener(
     "close",
@@ -354,6 +377,7 @@ export async function openAsideLightbox(items, index = 0, options = {}) {
       aside = null;
       for (const [type, fn] of listeners) window.removeEventListener(type, fn, { capture: true });
       window.removeEventListener("resize", onResize);
+      document.fonts?.removeEventListener?.("loadingdone", onResize);
       dlg.querySelector(".ls-lightbox-img")?.removeEventListener("load", onResize);
     },
     { once: true },
