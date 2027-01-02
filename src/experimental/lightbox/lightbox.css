@@ -157,8 +157,10 @@
     outline-offset: 2px;
   }
 
+  /* Anchored to the window, not the stage: the stage is shorter when a caption shows under the picture, and
+     arrows that moved with it would slip out from under a finger or pointer pressing next again and again. */
   .ls-lightbox-nav {
-    position: absolute;
+    position: fixed;
     top: 50%;
     transform: translateY(-50%);
     width: 2.75rem;
@@ -276,9 +278,10 @@
       padding-inline: 0.5rem;
     }
 
+    /* Phones: a fixed height above the window's bottom, clear of a three-line caption. */
     .ls-lightbox-nav {
       top: auto;
-      bottom: 4.25rem;
+      bottom: 10rem;
       transform: none;
     }
 
