@@ -23,7 +23,7 @@
  * the same crop, size, place and roundness, into its final place in the slide; the text only fades. Closing shrinks
  * it into the thumbnail of the slide shown, or fades if that thumbnail is off screen. Focus goes back to the trigger.
  *
- * Rules (Bao 2027-01-02, from the Little Saigon Sactown People slideshow):
+ * Rules:
  * - Picture and text sit side by side with a fixed gap and a fixed text column. A picture narrower or shorter than
  *   its room moves so picture and text stay centered together.
  * - The arrows sit outside both, in their own lanes, and nothing covers them. It stops at both ends (no loop).
