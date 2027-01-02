@@ -309,6 +309,11 @@
   transition: none !important;
 }
 .ls-lightbox--aside .ls-lightbox-stage,
-.ls-lightbox--aside .ls-lightbox-aside {
+.ls-lightbox--aside .ls-lightbox-aside,
+.ls-lightbox--aside .ls-lightbox-aside *,
+.ls-lightbox--aside .ls-lightbox-caption,
+.ls-lightbox--aside .ls-lightbox-caption * {
+  /* Every element: the text is its own scroll box, and Safari hands a sideways touch that starts on it to the
+     browser (cancelling the drag) unless it allows vertical panning only. */
   touch-action: pan-y;
 }
