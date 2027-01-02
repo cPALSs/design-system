@@ -453,6 +453,7 @@ export async function openAsideLightbox(items, index = 0, options = {}) {
     const t = event.target;
     const arrow = t.closest?.(".ls-lightbox-next, .ls-lightbox-prev");
     if (arrow && !arrow.hidden && event.type === "click") {
+      if (quiet) return;
       beginSlide(arrow.classList.contains("ls-lightbox-next") ? 1 : -1, dragOff);
       dragOff = 0;
       return;
@@ -465,36 +466,107 @@ export async function openAsideLightbox(items, index = 0, options = {}) {
   const onWheel = (event) => {
     if (inside(event) && event.target.closest(".ls-lightbox-stage")) event.stopPropagation();
   };
-  // Touch: the slide follows the finger sideways, then goes on or springs back; at the first and last slide it gives
-  // a little and springs back. A mostly vertical move scrolls the text as usual.
+  /*
+   * Touch: the slide follows the finger sideways with the next (or previous) slide attached right behind it, one
+   * screen width away, from the first pixel. As soon as a drag picks a side the lightbox switches to that neighbor
+   * (already loaded ahead), and a copy of the slide being left rides on the finger; on release both ease on, or
+   * ease back and the lightbox switches back. At the first and last slide it gives a little and springs back.
+   * A mostly vertical move scrolls the text as usual.
+   */
   let start = null;
   let drag = null;
-  const springBack = (d) => {
-    for (const el of d.pieces) {
-      el.style.transform = "";
-      if (d.dx && !still()) el.animate([{ transform: `translateX(${d.dx}px)` }, { transform: "translateX(0px)" }], { duration: 240, easing: SLIDE_EASE });
+  let quiet = false;
+  const arrow = (dir) => dlg.querySelector(dir > 0 ? ".ls-lightbox-next" : ".ls-lightbox-prev");
+  // Switch slides with no slide animation of its own (the drag moves them).
+  const quietStep = (dir) => {
+    quiet = true;
+    arrow(dir)?.click();
+    quiet = false;
+    place();
+  };
+  const paint = (d) => {
+    if (d.peek) {
+      for (const g of d.ghosts) g.copy.style.transform = `translateX(${d.dx}px)`;
+      for (const el of slidePieces()) el.style.transform = `translateX(${d.dir * d.dist + d.dx}px)`;
+    } else for (const el of slidePieces()) el.style.transform = `translateX(${d.dx}px)`;
+  };
+  const clearPieces = () => {
+    for (const el of slidePieces()) el.style.transform = "";
+  };
+  // Go back to the slide the drag started on, at once (its copy is still showing it in place).
+  const unpeek = (d) => {
+    clearPieces();
+    quietStep(-d.dir);
+    for (const g of d.ghosts) g.node.remove();
+    d.ghosts = [];
+    d.peek = false;
+  };
+  const peek = (d, dir) => {
+    d.ghosts = slidePieces().map(ghostOf);
+    d.dir = dir;
+    d.peek = true;
+    quietStep(dir);
+  };
+  const ease = (pairs, done) => {
+    const m = { anims: [] };
+    const opts = { duration: 260, easing: SLIDE_EASE, fill: "forwards" };
+    for (const [el, from, to] of pairs) m.anims.push(el.animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${to}px)` }], opts));
+    m.cleanup = () => {
+      for (const a of m.anims) a.cancel();
+      done();
+      dlg.classList.remove("ls-is-sliding");
+    };
+    moving = m;
+    Promise.all(m.anims.map((a) => a.finished)).then(() => {
+      if (moving === m) {
+        moving = null;
+        m.cleanup();
+      }
+    }, () => {});
+  };
+  const release = (d, goOn) => {
+    const pieces = slidePieces();
+    if (!d.peek) {
+      // Only the current slide moved (at an end, or hardly at all): spring back.
+      for (const el of pieces) el.style.transform = "";
+      ease(pieces.map((el) => [el, d.dx, 0]), () => {});
+      return;
     }
-    dlg.classList.remove("ls-is-sliding");
+    const ghosts = d.ghosts;
+    for (const el of pieces) el.style.transform = "";
+    for (const g of ghosts) g.copy.style.transform = "";
+    if (goOn)
+      ease([...pieces.map((el) => [el, d.dir * d.dist + d.dx, 0]), ...ghosts.map((g) => [g.copy, d.dx, -d.dir * d.dist])], () => {
+        for (const g of ghosts) g.node.remove();
+      });
+    else
+      ease([...pieces.map((el) => [el, d.dir * d.dist + d.dx, d.dir * d.dist]), ...ghosts.map((g) => [g.copy, d.dx, 0])], () => {
+        unpeek(d);
+      });
   };
   const onDown = (event) => {
     if (!inside(event)) return;
     start = event.pointerType === "mouse" || event.target.closest(".ls-lightbox-nav, .ls-lightbox-close") ? null : { x: event.clientX, y: event.clientY, t: performance.now() };
     drag = null;
+    // No drag or pinch zoom on the photo.
     if (event.target.closest(".ls-lightbox-img")) event.stopPropagation();
   };
   const onMove = (event) => {
-    if (!start) return;
+    if (!start || still()) return;
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
     if (!drag) {
       if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
       settle();
-      drag = { pieces: slidePieces(), dx: 0 };
+      drag = { dx: 0, dist: window.innerWidth + 16, peek: false, ghosts: [], dir: 0 };
       dlg.classList.add("ls-is-sliding");
     }
     const dir = dx < 0 ? 1 : -1;
-    drag.dx = atEnd(dir) ? dx * 0.25 : dx;
-    if (!still()) for (const el of drag.pieces) el.style.transform = `translateX(${drag.dx}px)`;
+    // Changed side mid-drag: back to the starting slide first.
+    if (drag.peek && dir !== drag.dir) unpeek(drag);
+    if (!drag.peek && dx && !atEnd(dir)) peek(drag, dir);
+    drag.dx = drag.peek ? dx : dx * 0.25;
+    paint(drag);
   };
   const onUp = (event) => {
     if (!start) return;
@@ -504,21 +576,19 @@ export async function openAsideLightbox(items, index = 0, options = {}) {
     start = null;
     const d = drag;
     drag = null;
-    // A mostly vertical move (reading the text) is not a swipe.
-    if (!d && (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5)) return;
-    const dir = dx < 0 ? 1 : -1;
-    const far = Math.abs(dx) > Math.min(120, window.innerWidth * 0.25) || (speed > 0.45 && Math.abs(dx) > 30);
-    if (atEnd(dir) || !far) {
-      if (d) springBack(d);
+    if (!d) {
+      // A mostly vertical move (reading the text) is not a swipe; with reduced motion a swipe still steps.
+      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      const dir = dx < 0 ? 1 : -1;
+      if (!atEnd(dir)) arrow(dir)?.click();
       return;
     }
-    dragOff = d ? d.dx : 0;
-    dlg.querySelector(dir > 0 ? ".ls-lightbox-next" : ".ls-lightbox-prev")?.click();
-    if (d) for (const el of d.pieces) el.style.transform = "";
+    const far = Math.abs(dx) > Math.min(120, window.innerWidth * 0.25) || (speed > 0.45 && Math.abs(dx) > 30);
+    release(d, d.peek && far);
   };
   const onCancel = () => {
     start = null;
-    if (drag) springBack(drag);
+    if (drag) release(drag, false);
     drag = null;
   };
   const onResize = () => requestAnimationFrame(place);
