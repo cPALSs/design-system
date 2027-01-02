@@ -12,6 +12,7 @@ import { initSheets } from "./experimental/sheet/sheet.js";
 import { initTocDrawer } from "./experimental/toc-drawer/toc-drawer.js";
 import { initTabs } from "./experimental/tabs/tabs.js";
 import { initLightbox, configureLightbox, openLightbox, closeLightbox } from "./experimental/lightbox/lightbox.js";
+import { openAsideLightbox } from "./experimental/lightbox/lightbox-aside.js";
 import { initFliers } from "./experimental/flier/flier.js";
 import { initCheckTrees, syncCheckTree } from "./experimental/check-tree/check-tree.js";
 import { initCarousels } from "./experimental/carousel/carousel.js";
@@ -34,6 +35,7 @@ export {
   configureLightbox,
   openLightbox,
   closeLightbox,
+  openAsideLightbox,
   initFliers,
   initCheckTrees,
   syncCheckTree,
@@ -75,6 +77,7 @@ if (typeof window !== "undefined") {
   configureLightbox,
     openLightbox,
     closeLightbox,
+    openAsideLightbox,
     initFliers,
     initCheckTrees,
     syncCheckTree,

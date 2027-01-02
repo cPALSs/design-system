@@ -160,3 +160,18 @@ export const CroppedPortrait = {
     `;
   },
 };
+
+/** Side by side: picture and text together (openAsideLightbox). Neutral sample artworks, no real people. */
+export const SideBySide = {
+  render: (_args, { globals }) => {
+    const lang = globals.locale === "vi" ? "vi" : "en";
+    const wrap = document.createElement("div");
+    wrap.innerHTML = `<button type="button" class="ls-btn ls-btn--secondary">${lang === "vi" ? "Xem trình chiếu" : "Play slideshow"}</button>`;
+    const button = wrap.querySelector("button");
+    button.addEventListener("click", async () => {
+      const [{ openAsideLightbox }, { sampleAsideItems, sampleAsideLabel }] = await Promise.all([import("./lightbox-aside.js"), import("./lightbox-aside.samples.js")]);
+      openAsideLightbox(sampleAsideItems(lang), 0, { trigger: button, label: sampleAsideLabel(lang) });
+    });
+    return wrap;
+  },
+};

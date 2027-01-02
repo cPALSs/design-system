@@ -29,6 +29,7 @@
 @import "./experimental/infobox/infobox.css";
 @import "./experimental/tabs/tabs.css";
 @import "./experimental/lightbox/lightbox.css";
+@import "./experimental/lightbox/lightbox-aside.css";
 @import "./experimental/flier/flier.css";
 @import "./experimental/check-tree/check-tree.css";
 @import "./experimental/carousel/carousel.css";

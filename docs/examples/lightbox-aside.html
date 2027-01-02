@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" data-ls-theme="lss" data-ls-scheme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Side-by-side lightbox · LSDS example</title>
+  <link rel="stylesheet" href="../../dist/lsds.css">
+  <link rel="stylesheet" href="../../dist/themes/lss.css">
+  <style>
+    body { margin: 0; padding: 2rem 1.25rem; font-family: var(--ls-font-body); background: var(--ls-background); color: var(--ls-foreground); }
+    main { max-width: 44rem; margin: 0 auto; }
+    .row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 1rem 0 2rem; }
+    .thumbs { display: flex; flex-wrap: wrap; gap: var(--ls-space-4, 1rem); list-style: none; padding: 0; }
+  .thumb { padding: 0; border: 0; background: none; cursor: pointer; }
+  .thumb img { display: block; width: 96px; height: 96px; border-radius: 50%; object-fit: cover; }
+</style>
+</head>
+<body>
+  <main>
+    <h1>Side-by-side lightbox</h1>
+    <p>Neutral sample content: made-up artworks, no real people. Tall, wide and square pictures, a long text that scrolls, a slide with no text, and a logo on one slide.</p>
+    <div class="row">
+      <button type="button" class="ls-btn ls-btn--secondary ls-btn--pill" data-lang="en">Play slideshow (English)</button>
+      <button type="button" class="ls-btn ls-btn--secondary ls-btn--pill" data-lang="vi">Xem trình chiếu (Tiếng Việt)</button>
+    </div>
+    <p>Or open a slide from its thumbnail: the picture grows out of the circle and closes back into the circle of the slide shown.</p>
+    <ul class="thumbs" id="thumbs"></ul>
+    <p>Compare with the image-focused lightbox: <button type="button" class="ls-btn ls-btn--secondary ls-btn--pill" id="flyer">Open a flyer</button></p>
+  </main>
+  <script type="module">
+    import { openAsideLightbox, openLightbox } from "../../dist/lsds.js";
+    import { sampleAsideItems, sampleAsideLabel } from "../../src/experimental/lightbox/lightbox-aside.samples.js";
+    for (const b of document.querySelectorAll("[data-lang]")) {
+      b.addEventListener("click", () => {
+        const lang = b.dataset.lang;
+        document.documentElement.lang = lang;
+        openAsideLightbox(sampleAsideItems(lang), 0, { trigger: b, label: sampleAsideLabel(lang) });
+      });
+    }
+    const list = document.getElementById("thumbs");
+    const items = sampleAsideItems("en");
+    items.forEach((item, i) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<button type="button" class="thumb" aria-label="${item.title}"><img src="${item.src}" alt=""></button>`;
+      list.append(li);
+    });
+    const thumbs = [...list.querySelectorAll(".thumb")];
+    thumbs.forEach((b, i) =>
+      b.addEventListener("click", () => {
+        document.documentElement.lang = "en";
+        const slides = sampleAsideItems("en").map((it, j) => ({ ...it, thumb: thumbs[j], crop: "center" }));
+        openAsideLightbox(slides, i, { trigger: b, label: sampleAsideLabel("en") });
+      }),
+    );
+    document.getElementById("flyer").addEventListener("click", (e) => {
+      const item = sampleAsideItems("en")[0];
+      openLightbox([{ src: item.src, alt: item.alt, caption: item.title }], 0, { trigger: e.currentTarget });
+    });
+  </script>
+</body>
+</html>

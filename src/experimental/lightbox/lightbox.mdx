@@ -97,6 +97,74 @@ LSDS.initLightbox(document, {
 });
 ```
 
+## Side by side (picture and text)
+
+A second layout for slides where the text matters as much as the picture: a person with a bio, an artwork with its story, a place with a write-up. The picture sits on the left and a text column on the right; on phones the text sits under the picture.
+
+| Use | When |
+|---|---|
+| Image-focused (the default above) | Flyers, posters, photo galleries, video: the picture is the point and a short caption is enough. |
+| Side by side (`openAsideLightbox`) | Each slide has a paragraph or more that people should read with the picture. |
+
+<Canvas of={LightboxStories.SideBySide} />
+
+```js
+import { openAsideLightbox } from "./vendor/lsds/lsds.js"; // or window.LSDS.openAsideLightbox
+
+openAsideLightbox(
+  [
+    {
+      src: "/img/art/morning.jpg",
+      view: "/img/art/morning.1600.webp", // optional screen-size file
+      alt: "Morning Over the River, watercolor",
+      title: "Morning Over the River",
+      tagHtml: '<span class="ls-chip">Watercolor</span>', // trusted HTML
+      logo: { src: "/img/art/studio-mark.png", round: true, bg: "white" }, // optional, decorative
+      text: "<p>…</p>", // trusted HTML, or loadText: () => fetch(…).then(…)
+      action: { href: "/art/morning/", label: "See the full entry" },
+    },
+  ],
+  0,
+  { trigger: button, label: "Sample gallery" },
+);
+```
+
+**How it behaves**
+
+- **Fixed gap and column.** The picture sits against the text column with the same gap on every slide; the column keeps its width. A picture narrower than its room shifts left, a shorter one drops, so picture and text stay centered together.
+- **Arrows stay put.** Both arrows and the close button are anchored to the window (middle of its height on desktop; just above the bottom of the picture's area on phones), so they are in the same place on every slide, whatever the picture's shape, text length or caption: repeated clicks at one spot keep stepping.
+- **Arrows outside both.** Previous sits left of the picture, next right of the text, each in its own lane; neither ever covers the picture or the words. It stops at both ends: no arrow and no key action past the first or last slide (no loop).
+- **Phones.** The text sits under the picture with a fixed 16px gap; the picture keeps to the bottom of its area, so the gap is the same on every slide. The optional label moves to the top-left corner.
+- **Long text** scrolls in its own area, with a fade at the bottom while there is more. The title stays above it and the action stays below it, in view.
+- **Order:** logo (if any), tag, title, text, action. A long title wraps in balanced lines.
+- **No text:** the picture alone, with its tag, title and action centered under it.
+- **No zoom.** No zoom buttons, no click, wheel, pinch or key zoom. **Closes only** by the close button or `Escape`: a click on the backdrop, picture or text does nothing, so reading never closes it by accident. Swipe left and right to step; a mostly vertical move is scrolling, not a swipe.
+- **Sliding.** Stepping slides the whole slide (picture, label, logo, tag, title, text, action) out to one side as the next comes in from the other, in 300ms; arrows, close button and backdrop stay still. The next slide is laid out in its final place before it moves, and waits briefly for its picture and text. On touch the slide follows the finger with the next (or previous) slide right behind it, 16px apart, from the first pixel, then both go on or spring back, with a little give at the first and last slide. Quick repeated presses finish the move at once and go on; closing mid-move lands it first. Reduced motion: a plain switch.
+- **Loading.** It waits up to 1.2s for the first slide's text so it opens whole; later text (`loadText`) is fetched for the current and next slides only, and the next picture is preloaded.
+
+**Accessibility**
+
+- Native `<dialog>`: focus moves in and is trapped. On close it returns to the thumbnail of the slide shown last (or to the trigger), with its focus ring only when the lightbox was both opened and closed from the keyboard; after a mouse or touch it returns quietly (`ls-lightbox-quiet-focus`, no ring until focus moves).
+- Opening from a thumbnail (`trigger` with an `<img>`, items with `thumb` and `crop`) grows the picture out of it and closes back into the current slide's thumbnail; a trigger with no picture (a Play button) fades in.
+- While a slide moves, the outgoing copy is `inert` and `aria-hidden`: screen readers hear the new slide once, and only it takes focus.
+- The text area is focusable (`tabindex="0"`) so keyboard users can scroll it; it shows the focus ring.
+- The logo is decorative (`alt=""`): the title beside it names the slide. Give every picture real `alt` text.
+- Arrow and close labels follow `<html lang>` (English and Vietnamese built in); the text column takes the page's `lang`.
+- Text uses `--ls-media-fg` on the media backdrop; the action is an outlined pill in the same color (quieter than the arrows, no fill). Keep `tagHtml` chips readable on the dark backdrop.
+- Reduced motion: the same fade instead of the zoom as every lightbox; nothing in this layout moves by itself.
+
+| Variable (on `.ls-lightbox--aside`) | Default |
+|---|---|
+| `--ls-lightbox-aside-width` | `min(36rem, 42vw)` |
+| `--ls-lightbox-aside-gap` | `2.5rem` |
+| `--ls-lightbox-lane` | `4.5rem` (each arrow's lane) |
+| `--ls-lightbox-logo-size` | `108px` (`72px` on phones) |
+| `--ls-lightbox-aside-title-font` | `var(--ls-font-display)` (a site's heading face) |
+| `--ls-lightbox-aside-title-size` / `-size-phone` | `1.95rem` / `1.65rem` |
+| `--ls-lightbox-logo-bg` / `--ls-lightbox-logo-pad` | per item, from `logo.bg` / `logo.pad` |
+
+Pass `className` to add site classes to the dialog for site-only styling (the LSS People slideshow adds `is-people-slideshow`). An example page with sample content: `docs/examples/lightbox-aside.html` (serve the repo root and open it after `pnpm run build`).
+
 ## Video and YouTube
 
 ```html
