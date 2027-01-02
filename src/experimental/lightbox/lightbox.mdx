@@ -138,12 +138,14 @@ openAsideLightbox(
 - **Order:** logo (if any), tag, title, text, action. A long title wraps in balanced lines.
 - **No text:** the picture alone, with its tag, title and action centered under it.
 - **No zoom.** No zoom buttons, no click, wheel, pinch or key zoom. **Closes only** by the close button or `Escape`: a click on the backdrop, picture or text does nothing, so reading never closes it by accident. Swipe left and right to step; a mostly vertical move is scrolling, not a swipe.
+- **Sliding.** Stepping slides the whole slide (picture, label, logo, tag, title, text, action) out to one side as the next comes in from the other, in 300ms; arrows, close button and backdrop stay still. The next slide is laid out in its final place before it moves, and waits briefly for its picture and text. On touch the slide follows the finger, then goes on or springs back, with a little give at the first and last slide. Quick repeated presses finish the move at once and go on; closing mid-move lands it first. Reduced motion: a plain switch.
 - **Loading.** It waits up to 1.2s for the first slide's text so it opens whole; later text (`loadText`) is fetched for the current and next slides only, and the next picture is preloaded.
 
 **Accessibility**
 
 - Native `<dialog>`: focus moves in and is trapped. On close it returns to the thumbnail of the slide shown last (or to the trigger), with its focus ring only when the lightbox was both opened and closed from the keyboard; after a mouse or touch it returns quietly (`ls-lightbox-quiet-focus`, no ring until focus moves).
 - Opening from a thumbnail (`trigger` with an `<img>`, items with `thumb` and `crop`) grows the picture out of it and closes back into the current slide's thumbnail; a trigger with no picture (a Play button) fades in.
+- While a slide moves, the outgoing copy is `inert` and `aria-hidden`: screen readers hear the new slide once, and only it takes focus.
 - The text area is focusable (`tabindex="0"`) so keyboard users can scroll it; it shows the focus ring.
 - The logo is decorative (`alt=""`): the title beside it names the slide. Give every picture real `alt` text.
 - Arrow and close labels follow `<html lang>` (English and Vietnamese built in); the text column takes the page's `lang`.

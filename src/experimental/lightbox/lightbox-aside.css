@@ -295,3 +295,12 @@
     }
   }
 }
+
+/* Sliding between slides: nothing sideways scrolls while a slide moves; sideways touch moves belong to the slide. */
+.ls-lightbox--aside.ls-is-sliding {
+  overflow: clip;
+}
+.ls-lightbox--aside .ls-lightbox-stage,
+.ls-lightbox--aside .ls-lightbox-aside {
+  touch-action: pan-y;
+}

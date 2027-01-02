@@ -262,6 +262,121 @@ export async function openAsideLightbox(items, index = 0, options = {}) {
     requestAnimationFrame(place);
   };
 
+  /*
+   * Sliding between slides: the slide shown (picture, label, logo, tag, title, text, button) moves out to one side
+   * as the next comes in from the other; arrows, close button and backdrop stay put. The outgoing slide is a copy
+   * (inert, hidden from screen readers) taken just before the lightbox switches; the incoming one is laid out at its
+   * final place first, and waits briefly for its picture and text so nothing blank moves in. Reduced motion: a plain
+   * switch.
+   */
+  const SLIDE_MS = 300;
+  const SLIDE_EASE = "cubic-bezier(0.22, 0.61, 0.36, 1)";
+  const phoneNow = () => window.matchMedia(PHONE).matches;
+  let slideDir = 0;
+  let slideFrom = 0;
+  let outgoing = [];
+  let moving = null;
+  let dragOff = 0;
+  // What moves: the picture, the text column (on phones its main block: the label stays pinned), and the caption of
+  // a slide with no text.
+  const slidePieces = () => {
+    const d = dialog();
+    const col = phoneNow() ? aside?.querySelector(".ls-lightbox-aside-main") : aside;
+    return [d?.querySelector(".ls-lightbox-img"), col, d?.querySelector(".ls-lightbox-caption")].filter((el) => el && !el.hidden && el.getClientRects().length);
+  };
+  const ghostOf = (el) => {
+    const d = dialog();
+    const r = el.getBoundingClientRect();
+    const copy = el.cloneNode(true);
+    for (const n of [copy, ...copy.querySelectorAll("[id]")]) n.removeAttribute("id");
+    if (phoneNow()) copy.querySelector(".ls-lightbox-aside-label")?.remove();
+    Object.assign(copy.style, {
+      position: "fixed", left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`,
+      margin: "0", maxHeight: "none", translate: "none", transform: "none", boxSizing: "border-box", pointerEvents: "none", zIndex: "2",
+    });
+    let node = copy;
+    // The text block's styles hang off the column: keep it inside a bare copy of the column.
+    if (el.classList.contains("ls-lightbox-aside-main")) {
+      node = aside.cloneNode(false);
+      Object.assign(node.style, { position: "fixed", inset: "0", padding: "0", margin: "0", width: "auto", height: "auto", transform: "none", translate: "none", pointerEvents: "none", zIndex: "2" });
+      node.append(copy);
+    }
+    node.inert = true;
+    node.setAttribute("aria-hidden", "true");
+    d.append(node);
+    const from = el.querySelector?.(".ls-lightbox-aside-text");
+    const to = copy.querySelector?.(".ls-lightbox-aside-text");
+    if (from && to) to.scrollTop = from.scrollTop;
+    return { node, copy };
+  };
+  // Finish any move at once (a quick second press, or closing mid-move).
+  const settle = () => {
+    const m = moving;
+    moving = null;
+    if (m) {
+      for (const a of m.anims) a.finish();
+      m.cleanup();
+    }
+    for (const g of outgoing) g.node.remove();
+    outgoing = [];
+    slideDir = 0;
+    for (const a of zoomAnims(dialog())) a.finish();
+  };
+  const beginSlide = (dir, from = 0) => {
+    if (still() || atEnd(dir)) return;
+    settle();
+    outgoing = slidePieces().map(ghostOf);
+    slideDir = dir;
+    slideFrom = from;
+    dialog()?.classList.add("ls-is-sliding");
+    setTimeout(() => {
+      if (slideDir === dir && outgoing.length) settle();
+    }, 700);
+  };
+  const imgReady = (img) =>
+    !img || (img.complete && img.naturalWidth)
+      ? Promise.resolve()
+      : new Promise((resolve) => {
+          img.addEventListener("load", resolve, { once: true });
+          img.addEventListener("error", resolve, { once: true });
+        });
+  const slideIn = (item) => {
+    const dir = slideDir;
+    const from = slideFrom;
+    const ghosts = outgoing;
+    slideDir = 0;
+    outgoing = [];
+    const d = dialog();
+    place();
+    const pieces = slidePieces();
+    const dist = window.innerWidth;
+    const start = dir * dist + from;
+    for (const el of pieces) el.style.transform = `translateX(${start}px)`;
+    const m = { anims: [] };
+    m.cleanup = () => {
+      for (const g of ghosts) g.node.remove();
+      for (const el of pieces) el.style.transform = "";
+      d?.classList.remove("ls-is-sliding");
+    };
+    moving = m;
+    Promise.race([Promise.all([imgReady(d?.querySelector(".ls-lightbox-img")), loadText(item)]), new Promise((r) => setTimeout(r, 350))]).then(() => {
+      if (moving !== m) return;
+      place();
+      const opts = { duration: SLIDE_MS, easing: SLIDE_EASE };
+      for (const el of pieces) {
+        el.style.transform = "";
+        m.anims.push(el.animate([{ transform: `translateX(${start}px)` }, { transform: "translateX(0px)" }], opts));
+      }
+      for (const g of ghosts) m.anims.push(g.copy.animate([{ transform: "translateX(0px)" }, { transform: `translateX(${-dir * dist}px)` }], { ...opts, fill: "forwards" }));
+      Promise.all(m.anims.map((a) => a.finished)).then(() => {
+        if (moving === m) {
+          moving = null;
+          m.cleanup();
+        }
+      }, () => {});
+    });
+  };
+
   const renderChrome = (_item, _actions, { index: i, total }) => {
     at = { index: i, total };
     const dlg = dialog();
@@ -291,6 +406,13 @@ export async function openAsideLightbox(items, index = 0, options = {}) {
       pictureSize(next);
       loadText(next);
     }
+    // The one before too, for sliding back.
+    const prev = items[i - 1];
+    if (prev) {
+      pictureSize(prev);
+      loadText(prev);
+    }
+    if (slideDir) slideIn(item);
   };
 
   openLightbox(lightboxItems, first, { trigger: stand, renderChrome });
@@ -306,6 +428,8 @@ export async function openAsideLightbox(items, index = 0, options = {}) {
     if (event.type === "keydown" && event.key !== "Escape") return;
     if (event.type === "click" && !event.target.closest?.(".ls-lightbox-close")) return;
     leaving = true;
+    // Closing mid-move: land the move first, so the picture shrinks from its place onto the thumbnail.
+    settle();
     fadeAside(1, 0);
   };
   dlg.addEventListener("keydown", onLeave, true);
@@ -320,11 +444,19 @@ export async function openAsideLightbox(items, index = 0, options = {}) {
     if ((dir && atEnd(dir)) || (!dir && ["+", "=", "-", "_", "0"].includes(event.key) && !event.target.closest("input, textarea"))) {
       event.preventDefault();
       event.stopPropagation();
+      return;
     }
+    if (dir) beginSlide(dir);
   };
   const onClick = (event) => {
     if (!inside(event)) return;
     const t = event.target;
+    const arrow = t.closest?.(".ls-lightbox-next, .ls-lightbox-prev");
+    if (arrow && !arrow.hidden && event.type === "click") {
+      beginSlide(arrow.classList.contains("ls-lightbox-next") ? 1 : -1, dragOff);
+      dragOff = 0;
+      return;
+    }
     if (t === dlg || t.classList.contains("ls-lightbox-stage") || t.closest(".ls-lightbox-img")) {
       event.stopPropagation();
       event.preventDefault();
@@ -333,23 +465,62 @@ export async function openAsideLightbox(items, index = 0, options = {}) {
   const onWheel = (event) => {
     if (inside(event) && event.target.closest(".ls-lightbox-stage")) event.stopPropagation();
   };
+  // Touch: the slide follows the finger sideways, then goes on or springs back; at the first and last slide it gives
+  // a little and springs back. A mostly vertical move scrolls the text as usual.
   let start = null;
+  let drag = null;
+  const springBack = (d) => {
+    for (const el of d.pieces) {
+      el.style.transform = "";
+      if (d.dx && !still()) el.animate([{ transform: `translateX(${d.dx}px)` }, { transform: "translateX(0px)" }], { duration: 240, easing: SLIDE_EASE });
+    }
+    dlg.classList.remove("ls-is-sliding");
+  };
   const onDown = (event) => {
     if (!inside(event)) return;
-    start = event.pointerType === "mouse" ? null : { x: event.clientX, y: event.clientY };
+    start = event.pointerType === "mouse" || event.target.closest(".ls-lightbox-nav, .ls-lightbox-close") ? null : { x: event.clientX, y: event.clientY, t: performance.now() };
+    drag = null;
     if (event.target.closest(".ls-lightbox-img")) event.stopPropagation();
+  };
+  const onMove = (event) => {
+    if (!start) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (!drag) {
+      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      settle();
+      drag = { pieces: slidePieces(), dx: 0 };
+      dlg.classList.add("ls-is-sliding");
+    }
+    const dir = dx < 0 ? 1 : -1;
+    drag.dx = atEnd(dir) ? dx * 0.25 : dx;
+    if (!still()) for (const el of drag.pieces) el.style.transform = `translateX(${drag.dx}px)`;
   };
   const onUp = (event) => {
     if (!start) return;
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
+    const speed = Math.abs(dx) / Math.max(1, performance.now() - start.t);
     start = null;
+    const d = drag;
+    drag = null;
     // A mostly vertical move (reading the text) is not a swipe.
-    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (!d && (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5)) return;
     const dir = dx < 0 ? 1 : -1;
-    if (!atEnd(dir)) dlg.querySelector(dir > 0 ? ".ls-lightbox-next" : ".ls-lightbox-prev")?.click();
+    const far = Math.abs(dx) > Math.min(120, window.innerWidth * 0.25) || (speed > 0.45 && Math.abs(dx) > 30);
+    if (atEnd(dir) || !far) {
+      if (d) springBack(d);
+      return;
+    }
+    dragOff = d ? d.dx : 0;
+    dlg.querySelector(dir > 0 ? ".ls-lightbox-next" : ".ls-lightbox-prev")?.click();
+    if (d) for (const el of d.pieces) el.style.transform = "";
   };
-  const onCancel = () => (start = null);
+  const onCancel = () => {
+    start = null;
+    if (drag) springBack(drag);
+    drag = null;
+  };
   const onResize = () => requestAnimationFrame(place);
   const listeners = [
     ["keydown", onKey],
@@ -357,6 +528,7 @@ export async function openAsideLightbox(items, index = 0, options = {}) {
     ["dblclick", onClick],
     ["wheel", onWheel],
     ["pointerdown", onDown],
+    ["pointermove", onMove],
     ["pointerup", onUp],
     ["pointercancel", onCancel],
   ];
@@ -370,7 +542,8 @@ export async function openAsideLightbox(items, index = 0, options = {}) {
     () => {
       dlg.removeEventListener("keydown", onLeave, true);
       dlg.removeEventListener("click", onLeave, true);
-      dlg.classList.remove("ls-lightbox--aside", "ls-has-aside", ...extra);
+      settle();
+      dlg.classList.remove("ls-lightbox--aside", "ls-has-aside", "ls-is-sliding", ...extra);
       dlg.style.removeProperty("--ls-lightbox-shift");
       dlg.style.removeProperty("--ls-lightbox-drop");
       aside?.remove();
