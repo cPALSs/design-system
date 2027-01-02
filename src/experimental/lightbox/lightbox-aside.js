@@ -19,7 +19,7 @@
  *                              lightbox's data-ls-lightbox-crop); "center": the picture's centered square
  * }
  *
- * Opening from a thumbnail (options.trigger, or the first item's thumb) grows the picture out of that thumbnail,
+ * Opening from a thumbnail (options.trigger, with an <img>) grows the picture out of that thumbnail,
  * the same crop, size, place and roundness, into its final place in the slide; the text only fades. Closing shrinks
  * it into the thumbnail of the slide shown, or fades if that thumbnail is off screen. Focus goes back to the trigger.
  *
@@ -101,7 +101,10 @@ export async function openAsideLightbox(items, index = 0, options = {}) {
   const extra = String(options.className || "").split(/\s+/).filter(Boolean);
   const dialog = () => document.getElementById("ls-lightbox");
   const opener = options.trigger || null;
-  const thumbOf = (i) => items[i]?.thumb || (i === first && opener?.querySelector?.("img") ? opener : null);
+  // Opening grows out of the trigger only (a "Play" button has no picture: the slide fades in); after that, each
+  // slide's own thumbnail.
+  let opening = true;
+  const thumbOf = (i) => (opening ? (opener?.querySelector?.("img") ? opener : null) : items[i]?.thumb || null);
   /*
    * The lightbox grows the picture out of its trigger's <img> (with the trigger's data-ls-lightbox-crop) and
    * shrinks it back into the trigger on close. This stand-in is the thumbnail of the slide shown now, so closing
@@ -273,6 +276,7 @@ export async function openAsideLightbox(items, index = 0, options = {}) {
   if (!dlg) return;
   // Center the slide now, before the zoom measures where the picture ends up.
   place();
+  opening = false;
   fadeAside(0, 1);
   let leaving = false;
   const onLeave = (event) => {
