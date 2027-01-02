@@ -317,3 +317,34 @@
      browser (cancelling the drag) unless it allows vertical panning only. */
   touch-action: pan-y;
 }
+
+/* Arrows keep one place on every slide: anchored to the window (middle of its height, fixed distance from its
+   sides), never to the picture or the stage, whose height changes when a slide has no text (its caption bar takes
+   room under the picture). Phones: just above the bottom of the picture's area, which is a fixed share of the
+   window. */
+.ls-lightbox--aside .ls-lightbox-nav {
+  position: fixed;
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+}
+.ls-lightbox--aside .ls-lightbox-prev {
+  left: 0.75rem;
+  right: auto;
+}
+.ls-lightbox--aside .ls-lightbox-next {
+  right: 0.75rem;
+  left: auto;
+}
+@media (max-width: 760px) {
+  .ls-lightbox--aside .ls-lightbox-nav {
+    top: calc(46dvh - 7rem);
+    transform: none;
+  }
+  .ls-lightbox--aside .ls-lightbox-prev {
+    left: 0.5rem;
+  }
+  .ls-lightbox--aside .ls-lightbox-next {
+    right: 0.5rem;
+  }
+}
