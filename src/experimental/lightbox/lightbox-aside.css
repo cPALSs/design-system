@@ -70,6 +70,9 @@
   /* The picture sits against the text, so the gap is the same on every slide, and every picture starts at the
    * same height; the script centers narrow or short pictures with their text (--ls-lightbox-shift / -drop). */
   .ls-lightbox--aside.ls-has-aside .ls-lightbox-stage {
+    /* The picture grows out of its thumbnail, which may sit under the text column: nothing clips it on the way
+     * (there is no panning in this variant). */
+    overflow: visible;
     grid-column: 1;
     grid-row: 1 / span 2;
     justify-content: flex-end;

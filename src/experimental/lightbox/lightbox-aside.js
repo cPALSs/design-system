@@ -13,7 +13,15 @@
  *   text?,                     trusted HTML; or
  *   loadText?: () => Promise<string>    fetched when the slide (or the next one) comes up
  *   action?: { href, label }   a link under the text ("See full profile"); stays in view when the text scrolls
+ *   thumb?: Element            the slide's thumbnail on the page (its <img> is what the picture grows out of
+ *                              and shrinks back into); left out, the slide fades
+ *   crop?: "x y w h" | "center"  where the thumbnail's visible part sits in the picture, as fractions (the
+ *                              lightbox's data-ls-lightbox-crop); "center": the picture's centered square
  * }
+ *
+ * Opening from a thumbnail (options.trigger, or the first item's thumb) grows the picture out of that thumbnail,
+ * the same crop, size, place and roundness, into its final place in the slide; the text only fades. Closing shrinks
+ * it into the thumbnail of the slide shown, or fades if that thumbnail is off screen. Focus goes back to the trigger.
  *
  * Rules (Bao 2027-01-02, from the Little Saigon Sactown People slideshow):
  * - Picture and text sit side by side with a fixed gap and a fixed text column. A picture narrower or shorter than
@@ -79,7 +87,8 @@ export async function openAsideLightbox(items, index = 0, options = {}) {
   if (!Array.isArray(items) || !items.length) return;
   const first = Math.min(Math.max(0, index), items.length - 1);
   // Wait briefly for the first slide's text, so it opens with its column instead of jumping to it.
-  await Promise.race([loadText(items[first]), new Promise((r) => setTimeout(r, 1200))]);
+  // And for its picture's size, so the slide is laid out at its final size before the zoom aims at it.
+  await Promise.race([Promise.all([loadText(items[first]), pictureSize(items[first])]), new Promise((r) => setTimeout(r, 1200))]);
   const lightboxItems = items.map((item) => ({
     src: item.src,
     view: item.view,
@@ -91,6 +100,43 @@ export async function openAsideLightbox(items, index = 0, options = {}) {
   const label = options.label || "";
   const extra = String(options.className || "").split(/\s+/).filter(Boolean);
   const dialog = () => document.getElementById("ls-lightbox");
+  const opener = options.trigger || null;
+  const thumbOf = (i) => items[i]?.thumb || (i === first && opener?.querySelector?.("img") ? opener : null);
+  /*
+   * The lightbox grows the picture out of its trigger's <img> (with the trigger's data-ls-lightbox-crop) and
+   * shrinks it back into the trigger on close. This stand-in is the thumbnail of the slide shown now, so closing
+   * lands on that slide's thumbnail; focus still goes back to the element that opened it.
+   */
+  const stand = {
+    get dataset() {
+      return { lsLightboxCrop: thumbOf(at.index) ? cropFor(items[at.index]) : "" };
+    },
+    querySelector: (sel) => thumbOf(at.index)?.querySelector(sel) || null,
+    get parentElement() {
+      return thumbOf(at.index)?.parentElement || null;
+    },
+    tagName: "SPAN",
+    getAttribute: () => null,
+    get isConnected() {
+      return Boolean(opener?.isConnected);
+    },
+    focus: (o) => opener?.focus?.(o),
+  };
+  // The text only fades, in its final place, alongside the lightbox's own controls (its zoom is 280ms).
+  const still = () => Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  const fadeAside = (from, to) => aside?.animate({ opacity: [from, to] }, { duration: still() ? 160 : 280, easing: "ease-out", fill: "both" });
+  /*
+   * The lightbox aims its zoom at the picture's place when it starts; if the centering then moves the picture (text
+   * or picture size settling a frame later), the zoom's thumbnail end moves back by the same amount, so it still
+   * starts from (or lands on) the thumbnail exactly.
+   */
+  const aimedAt = new WeakMap();
+  const offset = (dlg) => ({
+    x: -(parseFloat(dlg?.style.getPropertyValue("--ls-lightbox-shift")) || 0),
+    y: parseFloat(dlg?.style.getPropertyValue("--ls-lightbox-drop")) || 0,
+  });
+  const zoomAnims = (dlg) =>
+    (dlg?.querySelector(".ls-lightbox-img")?.getAnimations?.() || []).filter((a) => a.effect?.getKeyframes?.().some((k) => /scale\(/.test(k.transform || "")));
 
   const fade = () => {
     const text = aside?.querySelector(".ls-lightbox-aside-text");
@@ -103,14 +149,35 @@ export async function openAsideLightbox(items, index = 0, options = {}) {
    * together, a shorter one drops them together, so the pair stays centered between the arrows.
    */
   const place = () => {
+    const dlg = dialog();
+    const before = offset(dlg);
+    for (const a of zoomAnims(dlg)) if (!aimedAt.has(a)) aimedAt.set(a, before);
+    layOut();
+    const after = offset(dlg);
+    for (const a of zoomAnims(dlg)) {
+      const was = aimedAt.get(a);
+      const dx = after.x - was.x;
+      const dy = after.y - was.y;
+      aimedAt.set(a, after);
+      if (!dx && !dy) continue;
+      a.effect.setKeyframes(
+        a.effect.getKeyframes().map((k) => {
+          const m = /translate\(([-\d.e]+)px, ([-\d.e]+)px\) scale\(([-\d.e]+)\)/.exec(k.transform || "");
+          if (!m || +m[3] === 1) return k;
+          return { ...k, transform: `translate(${+m[1] - dx}px, ${+m[2] - dy}px) scale(${m[3]})` };
+        }),
+      );
+    }
+  };
+  const layOut = () => {
+    const dlg = dialog();
+    dlg?.style.removeProperty("--ls-lightbox-shift");
+    dlg?.style.removeProperty("--ls-lightbox-drop");
     const main = aside?.querySelector(".ls-lightbox-aside-main");
     if (!main) return;
-    const dlg = dialog();
     main.style.marginTop = "";
     main.style.maxHeight = "";
     aside.querySelector(".ls-lightbox-aside-label")?.style.removeProperty("margin-top");
-    dlg?.style.removeProperty("--ls-lightbox-shift");
-    dlg?.style.removeProperty("--ls-lightbox-drop");
     if (window.matchMedia(PHONE).matches) return;
     const img = dlg?.querySelector(".ls-lightbox-img");
     if (!img || img.hidden) return;
@@ -193,16 +260,30 @@ export async function openAsideLightbox(items, index = 0, options = {}) {
         if (at.index === i) show(item, html);
       });
     }
+    pictureSize(item);
     const next = items[i + 1];
     if (next) {
-      if (next.src && !String(next.src).startsWith("data:")) new Image().src = next.view || next.src;
+      pictureSize(next);
       loadText(next);
     }
   };
 
-  openLightbox(lightboxItems, first, { trigger: options.trigger || null, renderChrome });
+  openLightbox(lightboxItems, first, { trigger: stand, renderChrome });
   const dlg = dialog();
   if (!dlg) return;
+  // Center the slide now, before the zoom measures where the picture ends up.
+  place();
+  fadeAside(0, 1);
+  let leaving = false;
+  const onLeave = (event) => {
+    if (leaving || !dlg.open) return;
+    if (event.type === "keydown" && event.key !== "Escape") return;
+    if (event.type === "click" && !event.target.closest?.(".ls-lightbox-close")) return;
+    leaving = true;
+    fadeAside(1, 0);
+  };
+  dlg.addEventListener("keydown", onLeave, true);
+  dlg.addEventListener("click", onLeave, true);
   const atEnd = (dir) => (dir < 0 ? at.index === 0 : at.index === at.total - 1);
   const inside = (event) => dlg.contains(event.target);
   // Window listeners in the capture phase run before the lightbox's own, so this variant turns zoom and
@@ -260,6 +341,8 @@ export async function openAsideLightbox(items, index = 0, options = {}) {
   dlg.addEventListener(
     "close",
     () => {
+      dlg.removeEventListener("keydown", onLeave, true);
+      dlg.removeEventListener("click", onLeave, true);
       dlg.classList.remove("ls-lightbox--aside", "ls-has-aside", ...extra);
       dlg.style.removeProperty("--ls-lightbox-shift");
       dlg.style.removeProperty("--ls-lightbox-drop");
@@ -273,4 +356,32 @@ export async function openAsideLightbox(items, index = 0, options = {}) {
   );
 }
 
-export const __asideTest = { esc, headHtml, logoHtml, actionHtml };
+/** A picture's pixel size (the file the lightbox shows), loaded once; also warms the cache for the slide. */
+const sizes = new Map();
+function pictureSize(item) {
+  const src = item?.view || item?.src;
+  if (!src) return Promise.resolve(null);
+  if (!sizes.has(src)) {
+    const entry = new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
+      img.onerror = () => resolve(null);
+      img.src = src;
+    }).then((size) => {
+      entry.settled = size;
+      return size;
+    });
+    sizes.set(src, entry);
+  }
+  return sizes.get(src);
+}
+/** The thumbnail's place in the picture, as the lightbox's "x y w h" crop ("center": the centered square). */
+function cropFor(item) {
+  if (item?.crop !== "center") return item?.crop || "";
+  const size = sizes.get(item.view || item.src)?.settled;
+  if (!size?.width || !size?.height) return "";
+  const side = Math.min(size.width, size.height);
+  return [(size.width - side) / 2 / size.width, (size.height - side) / 2 / size.height, side / size.width, side / size.height].map((n) => n.toFixed(4)).join(" ");
+}
+
+export const __asideTest = { esc, headHtml, logoHtml, actionHtml, cropFor, sizes };

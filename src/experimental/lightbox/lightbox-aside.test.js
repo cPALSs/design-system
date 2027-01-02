@@ -21,3 +21,14 @@ test("action is a link with an escaped label; none without an href", () => {
   const html = t.actionHtml({ action: { href: "/p/a?b=1&c=2", label: "See \"full\"" } });
   assert.match(html, /^<a class="ls-btn ls-btn--secondary ls-btn--pill ls-lightbox-aside-action" href="\/p\/a\?b=1&amp;c=2" data-ls-lightbox-action>See &quot;full&quot;<\/a>$/);
 });
+
+test("cropFor: a saved crop passes through; center is the picture's centered square once its size is known", async () => {
+  const { __asideTest: t } = await import("./lightbox-aside.js");
+  assert.equal(t.cropFor({ crop: "0.1 0.2 0.3 0.4" }), "0.1 0.2 0.3 0.4");
+  assert.equal(t.cropFor({ src: "x.jpg" }), "");
+  assert.equal(t.cropFor({ src: "wide.jpg", crop: "center" }), "");
+  const known = Promise.resolve();
+  known.settled = { width: 1600, height: 900 };
+  t.sizes.set("wide.jpg", known);
+  assert.equal(t.cropFor({ src: "wide.jpg", crop: "center" }), "0.2188 0.0000 0.5625 1.0000");
+});
