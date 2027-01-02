@@ -300,6 +300,14 @@
 .ls-lightbox--aside.ls-is-sliding {
   overflow: clip;
 }
+/* While dragging or sliding, picture and text follow the same offset on every frame: no transition may ease one of
+   them behind the other (the picture eases its transform for zoom). */
+.ls-lightbox--aside.ls-is-sliding .ls-lightbox-img,
+.ls-lightbox--aside.ls-is-sliding .ls-lightbox-aside,
+.ls-lightbox--aside.ls-is-sliding .ls-lightbox-aside-main,
+.ls-lightbox--aside.ls-is-sliding .ls-lightbox-caption {
+  transition: none !important;
+}
 .ls-lightbox--aside .ls-lightbox-stage,
 .ls-lightbox--aside .ls-lightbox-aside {
   touch-action: pan-y;
