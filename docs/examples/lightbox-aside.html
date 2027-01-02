@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-ls-theme="lss" data-ls-scheme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Side-by-side lightbox · LSDS example</title>
+  <link rel="stylesheet" href="../../dist/lsds.css">
+  <link rel="stylesheet" href="../../dist/themes/lss.css">
+  <style>
+    body { margin: 0; padding: 2rem 1.25rem; font-family: var(--ls-font-body); background: var(--ls-background); color: var(--ls-foreground); }
+    main { max-width: 44rem; margin: 0 auto; }
+    .row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 1rem 0 2rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Side-by-side lightbox</h1>
+    <p>Neutral sample content: made-up artworks, no real people. Tall, wide and square pictures, a long text that scrolls, a slide with no text, and a logo on one slide.</p>
+    <div class="row">
+      <button type="button" class="ls-btn ls-btn--secondary ls-btn--pill" data-lang="en">Play slideshow (English)</button>
+      <button type="button" class="ls-btn ls-btn--secondary ls-btn--pill" data-lang="vi">Xem trình chiếu (Tiếng Việt)</button>
+    </div>
+    <p>Compare with the image-focused lightbox: <button type="button" class="ls-btn ls-btn--secondary ls-btn--pill" id="flyer">Open a flyer</button></p>
+  </main>
+  <script type="module">
+    import { openAsideLightbox, openLightbox } from "../../dist/lsds.js";
+    import { sampleAsideItems, sampleAsideLabel } from "../../src/experimental/lightbox/lightbox-aside.samples.js";
+    for (const b of document.querySelectorAll("[data-lang]")) {
+      b.addEventListener("click", () => {
+        const lang = b.dataset.lang;
+        document.documentElement.lang = lang;
+        openAsideLightbox(sampleAsideItems(lang), 0, { trigger: b, label: sampleAsideLabel(lang) });
+      });
+    }
+    document.getElementById("flyer").addEventListener("click", (e) => {
+      const item = sampleAsideItems("en")[0];
+      openLightbox([{ src: item.src, alt: item.alt, caption: item.title }], 0, { trigger: e.currentTarget });
+    });
+  </script>
+</body>
+</html>

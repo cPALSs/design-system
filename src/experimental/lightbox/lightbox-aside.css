@@ -1,0 +1,274 @@
+/*
+ * EXPERIMENTAL: side-by-side lightbox (.ls-lightbox--aside), set by openAsideLightbox() in lightbox-aside.js.
+ * Picture on the left, a text column on the right; on phones the text sits under the picture. See lightbox.mdx.
+ */
+
+@layer lsds.experimental {
+  .ls-lightbox--aside {
+    /* Text column width, the gap between picture and text, and the arrow lanes. */
+    --ls-lightbox-aside-width: min(36rem, 42vw);
+    --ls-lightbox-aside-gap: 2.5rem;
+    --ls-lightbox-lane: 4.5rem;
+    --ls-lightbox-logo-size: 108px;
+  }
+
+  /* No zoom in this variant: no zoom buttons, no zoom cursor; no counter. */
+  .ls-lightbox--aside .ls-lightbox-zoom-group,
+  .ls-lightbox--aside .ls-lightbox-counter {
+    display: none !important;
+  }
+
+  .ls-lightbox--aside .ls-lightbox-img {
+    cursor: default;
+    touch-action: pan-y;
+  }
+
+  /* The arrows sit above the text column, so the whole button takes clicks. */
+  .ls-lightbox--aside .ls-lightbox-nav {
+    z-index: 3;
+  }
+
+  /* No text: the picture alone, its title and tag centered under it. */
+  .ls-lightbox--aside .ls-lightbox-caption,
+  .ls-lightbox-aside-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.6rem;
+  }
+
+  .ls-lightbox--aside:not(.ls-has-aside) .ls-lightbox-bar {
+    justify-content: center;
+  }
+
+  .ls-lightbox--aside:not(.ls-has-aside) .ls-lightbox-meta {
+    flex: 0 1 auto;
+  }
+
+  .ls-lightbox--aside:not(.ls-has-aside) .ls-lightbox-caption {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .ls-lightbox--aside .ls-lightbox-caption .ls-lightbox-aside-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  .ls-lightbox--aside .ls-lightbox-caption .ls-lightbox-aside-action {
+    display: flex;
+    width: max-content;
+    margin: 0.6rem auto 0;
+  }
+
+  .ls-lightbox--aside.ls-has-aside[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--ls-lightbox-aside-width);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  /* The picture sits against the text, so the gap is the same on every slide, and every picture starts at the
+   * same height; the script centers narrow or short pictures with their text (--ls-lightbox-shift / -drop). */
+  .ls-lightbox--aside.ls-has-aside .ls-lightbox-stage {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    justify-content: flex-end;
+    align-items: flex-start;
+    padding: var(--ls-lightbox-pad) var(--ls-lightbox-aside-gap) 1.5rem var(--ls-lightbox-lane);
+  }
+
+  .ls-lightbox--aside.ls-has-aside .ls-lightbox-img {
+    translate: calc(var(--ls-lightbox-shift, 0px) * -1) var(--ls-lightbox-drop, 0px);
+  }
+
+  .ls-lightbox--aside.ls-has-aside .ls-lightbox-bar {
+    display: none;
+  }
+
+  /* Next goes right of the text; previous stays left of the picture. */
+  @media (min-width: 761px) {
+    .ls-lightbox--aside.ls-has-aside .ls-lightbox-next {
+      position: fixed;
+      top: 50%;
+      right: 0.75rem;
+      left: auto;
+      transform: translateY(-50%);
+    }
+  }
+
+  .ls-lightbox-aside {
+    position: relative;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    min-height: 0;
+    /* The right lane belongs to the next arrow: the column stops short of it. */
+    margin-right: var(--ls-lightbox-lane);
+    padding: var(--ls-lightbox-pad) 0 1.5rem;
+    translate: calc(var(--ls-lightbox-shift, 0px) * -1) 0;
+    color: var(--ls-lightbox-fg);
+  }
+
+  .ls-lightbox-aside[hidden] {
+    display: none;
+  }
+
+  .ls-lightbox-aside-label {
+    margin: 0 0 1rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+
+  .ls-lightbox-aside-main {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .ls-lightbox-aside-head {
+    margin-bottom: 0.9rem;
+  }
+
+  .ls-lightbox-aside .ls-lightbox-aside-title {
+    font-family: var(--ls-font-display);
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .ls-lightbox-aside-tag {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .ls-lightbox-aside-text {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-width: 66ch;
+    padding-right: 0.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--ls-lightbox-fg);
+  }
+
+  .ls-lightbox-aside-text:focus-visible {
+    outline: 2px solid var(--ls-ring);
+    outline-offset: 4px;
+  }
+
+  .ls-lightbox-aside-text p {
+    margin: 0 0 0.9em;
+  }
+
+  .ls-lightbox-aside-text a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  /* A fade where there is more to read. */
+  .ls-lightbox-aside.ls-has-more .ls-lightbox-aside-text {
+    -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 3rem), transparent);
+    mask-image: linear-gradient(to bottom, black calc(100% - 3rem), transparent);
+  }
+
+  /* The action: an outlined pill, quieter than the arrows; outside the text's scroll, so always in view. */
+  .ls-lightbox-aside-action.ls-btn {
+    --ls-btn-bg: transparent;
+    --ls-btn-fg: var(--ls-lightbox-fg);
+    --ls-btn-border: color-mix(in srgb, var(--ls-lightbox-fg) 55%, transparent);
+    --ls-btn-hover-bg: color-mix(in srgb, var(--ls-lightbox-fg) 12%, transparent);
+    --ls-btn-hover-fg: var(--ls-lightbox-fg);
+    --ls-btn-hover-border: color-mix(in srgb, var(--ls-lightbox-fg) 85%, transparent);
+
+    flex: none;
+    align-self: flex-start;
+    margin-top: 1rem;
+  }
+
+  .ls-lightbox-aside-action:focus-visible {
+    outline: 2px solid var(--ls-ring);
+    outline-offset: 2px;
+  }
+
+  /* Optional logo above the title, whole in a small circle on its own background. */
+  .ls-lightbox-aside-logo {
+    display: block;
+    flex: none;
+    width: var(--ls-lightbox-logo-size);
+    height: var(--ls-lightbox-logo-size);
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+    border: 2px solid color-mix(in srgb, var(--ls-lightbox-fg) 85%, transparent);
+    border-radius: 999px;
+    background: var(--ls-lightbox-logo-bg, var(--ls-background));
+  }
+
+  .ls-lightbox-aside-logo img {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    padding: var(--ls-lightbox-logo-pad, 14.6%);
+    object-fit: contain;
+  }
+
+  /* A logo made for its circle fills it edge to edge. */
+  .ls-lightbox-aside-logo--round img {
+    padding: var(--ls-lightbox-logo-pad, 0);
+    object-fit: cover;
+    clip-path: circle(calc(50% - var(--ls-lightbox-logo-pad, 0px)));
+  }
+
+  @media (max-width: 760px) {
+    .ls-lightbox--aside {
+      --ls-lightbox-logo-size: 72px;
+    }
+
+    .ls-lightbox--aside.ls-has-aside[open] {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: 46dvh minmax(0, 1fr);
+    }
+
+    /* The picture keeps to the bottom of its area, so the gap to the text is the same 16px on every slide. */
+    .ls-lightbox--aside.ls-has-aside .ls-lightbox-stage {
+      grid-row: 1;
+      justify-content: center;
+      align-items: flex-end;
+      padding: 3.5rem 0.5rem 0;
+    }
+
+    .ls-lightbox-aside {
+      grid-column: 1;
+      grid-row: 2;
+      margin-right: 0;
+      padding: 1rem 1.1rem;
+      translate: none;
+    }
+
+    .ls-lightbox-aside-label {
+      position: fixed;
+      top: 1.3rem;
+      left: 1rem;
+    }
+
+    .ls-lightbox-aside .ls-lightbox-aside-title {
+      font-size: 1.35rem;
+    }
+
+    .ls-lightbox-aside-logo {
+      margin-bottom: 0.5rem;
+    }
+  }
+}
