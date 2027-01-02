@@ -117,7 +117,14 @@ export async function openAsideLightbox(items, index = 0, options = {}) {
     const stage = dlg.querySelector(".ls-lightbox-stage");
     const cs = getComputedStyle(stage);
     const stageLeft = stage.getBoundingClientRect().left + parseFloat(cs.paddingLeft);
-    const photo = img.getBoundingClientRect();
+    // The picture's laid-out box, not its drawn one: opened from a thumbnail it is still zooming (a transform)
+    // when this runs, and getBoundingClientRect would measure that frame.
+    const layoutBox = () => {
+      const r = stage.getBoundingClientRect();
+      const top = r.top + img.offsetTop;
+      return { left: r.left + img.offsetLeft, top, height: img.offsetHeight, bottom: top + img.offsetHeight };
+    };
+    const photo = layoutBox();
     dlg.style.setProperty("--ls-lightbox-shift", `${Math.round(Math.max(0, photo.left - stageLeft) / 2)}px`);
     const sr = stage.getBoundingClientRect();
     const room = sr.bottom - parseFloat(cs.paddingBottom) - (sr.top + parseFloat(cs.paddingTop));
@@ -128,7 +135,9 @@ export async function openAsideLightbox(items, index = 0, options = {}) {
     const floor = main.getBoundingClientRect().top;
     const labelTop0 = kicker ? kicker.getBoundingClientRect().top : floor;
     const labelBlock = floor - labelTop0;
-    const photoNow = img.getBoundingClientRect();
+    const drop = parseFloat(dlg.style.getPropertyValue("--ls-lightbox-drop")) || 0;
+    const laid = layoutBox();
+    const photoNow = { top: laid.top + drop, bottom: laid.bottom + drop };
     const bottom = box.bottom - parseFloat(getComputedStyle(aside).paddingBottom);
     main.style.maxHeight = `${Math.max(120, bottom - floor)}px`;
     const h = main.getBoundingClientRect().height;
